@@ -14,7 +14,6 @@ import { BoneyardSkeleton } from "@/components/ui/BoneyardSkeleton";
 import { useBoneyardLoad } from "@/hooks/useBoneyardLoad";
 import ModuleErrorBoundary from "@/components/ModuleErrorBoundary";
 
-const ProductCustomizationDialog = lazy(() => import("@/components/pos/ProductCustomizationDialog"));
 const PaymentDialog = lazy(() => import("@/components/pos/PaymentDialog"));
 const SplitBillDialog = lazy(() => import("@/components/pos/SplitBillDialog"));
 const ReceiptDialog = lazy(() => import("@/components/pos/ReceiptDialog"));
@@ -26,13 +25,12 @@ export default function POS() {
     discountAmount, total, resetCart, restoreLastCart, selectedCustomer, setSelectedCustomer,
     isProcessing, isSyncing, isOnline, pendingOrdersCount, pendingOrders, failedOrders, retryFailedOrder,
     processSale, handleSync, checkPendingOrders,
-    selectedProduct, customizeDialogIsOpen, setCustomizeDialogIsOpen,
     paymentDialogIsOpen, setPaymentDialogIsOpen,
     splitBillDialogIsOpen, setSplitBillDialogIsOpen,
     receiptDialogIsOpen, setReceiptDialogIsOpen,
     lastOrder, setLastOrder,
     defaultPaymentMethod, activeCategoryIndex, searchInputRef, viewMode, setViewMode,
-    handleProductSelect, handleAddToCartFromDialog, handleOpenPaymentDialog, handleOpenSplitBillDialog, onConfirmSale,
+    handleProductSelect, handleOpenPaymentDialog, handleOpenSplitBillDialog, onConfirmSale,
     availableSizes, availableToppings, updateItemCustomization,
     shortcutsHelpIsOpen, setShortcutsHelpIsOpen
   } = usePOSPage();
@@ -166,12 +164,6 @@ export default function POS() {
       </div>
 
       <Suspense fallback={null}>
-        <ProductCustomizationDialog
-          isOpen={customizeDialogIsOpen}
-          onClose={() => setCustomizeDialogIsOpen(false)}
-          product={selectedProduct}
-          onAddToCart={handleAddToCartFromDialog}
-        />
 
         <PaymentDialog
           isOpen={paymentDialogIsOpen}

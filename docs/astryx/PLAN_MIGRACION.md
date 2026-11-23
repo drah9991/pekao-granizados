@@ -153,7 +153,11 @@ personalización y con el nombre como clave React mezclaba esas filas.
 - **`ListItem` con `label` string** se trunca a una línea; para textos largos pasar un nodo
   (`<Text>…</Text>`), que sí hace salto de línea.
 
-Siguiente en POS: `ProductCustomizationDialog`, `SplitBillDialog` (y `split-bill/`), `SyncDrawer`,
+Eliminado: `ProductCustomizationDialog`. Nada lo abría desde `b4fcb05` (mayo de 2026): tocar un
+producto lo agrega directo al carrito y el tamaño y los toppings se eligen en la fila del carrito. Antes
+de migrar un componente, comprobar que algo lo muestra (grep de quien cambia su estado de apertura).
+
+Siguiente en POS: `SplitBillDialog` (y `split-bill/`), `SyncDrawer`,
 `TankLevelIndicator`, `NotificationCenter`, `POS.tsx` y por último `PaymentDialog`.
 
 ## Fase 1: equivalencias shadcn → Astryx

@@ -27,8 +27,6 @@ export function usePOSPage() {
 
   const { notifyWarning } = useAlerts();
 
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [customizeDialogIsOpen, setCustomizeDialogIsOpen] = useState(false);
   const [paymentDialogIsOpen, setPaymentDialogIsOpen] = useState(false);
   const [splitBillDialogIsOpen, setSplitBillDialogIsOpen] = useState(false);
   const [receiptDialogIsOpen, setReceiptDialogIsOpen] = useState(false);
@@ -64,11 +62,6 @@ export function usePOSPage() {
 
   const handleProductSelect = useCallback((product: Product) => {
     addToCart(product, "", [], false);
-  }, [addToCart]);
-
-  const handleAddToCartFromDialog = useCallback((product: Product, sizeId: string, toppingIds: string[], quantity: number = 1) => {
-    addToCart(product, sizeId, toppingIds, true, quantity);
-    setCustomizeDialogIsOpen(false);
   }, [addToCart]);
 
   const handleOpenPaymentDialog = useCallback((method: PaymentMethod = "cash") => {
@@ -142,8 +135,6 @@ export function usePOSPage() {
     discountAmount, total, resetCart, restoreLastCart, selectedCustomer, setSelectedCustomer,
     isProcessing, isSyncing, isOnline, pendingOrdersCount, pendingOrders, failedOrders, retryFailedOrder,
     processSale, handleSync, checkPendingOrders,
-    selectedProduct, setSelectedProduct,
-    customizeDialogIsOpen, setCustomizeDialogIsOpen,
     paymentDialogIsOpen, setPaymentDialogIsOpen,
     splitBillDialogIsOpen, setSplitBillDialogIsOpen,
     receiptDialogIsOpen, setReceiptDialogIsOpen,
@@ -153,7 +144,7 @@ export function usePOSPage() {
     searchInputRef,
     isMobile,
     viewMode, setViewMode,
-    handleProductSelect, handleAddToCartFromDialog, handleOpenPaymentDialog, handleOpenSplitBillDialog, onConfirmSale,
+    handleProductSelect, handleOpenPaymentDialog, handleOpenSplitBillDialog, onConfirmSale,
     availableSizes, availableToppings, updateItemCustomization,
     shortcutsHelpIsOpen, setShortcutsHelpIsOpen
   };
