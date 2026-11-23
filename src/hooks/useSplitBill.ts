@@ -239,8 +239,14 @@ export function useSplitBill(
 
   // Derived properties
   const activeClients = splitMode === "even" ? evenClients : itemsClients;
-  const isFullySettled = activeClients.length > 0 && activeClients.every(c => c.paid || (splitMode === "items" && c.items.length === 0));
   const paidCount = activeClients.filter(c => c.paid).length;
+  // Saldada: al menos un pago, todo cliente con productos pagó y (por artículos) no quedan unidades
+  // sin asignar. Sin las dos primeras condiciones, entrar a "por artículos" con los clientes vacíos
+  // daba la cuenta por pagada y "Finalizar" vaciaba el carrito sin cobrar.
+  const isFullySettled =
+    paidCount > 0 &&
+    activeClients.every(c => c.paid || (splitMode === "items" && c.items.length === 0)) &&
+    (splitMode === "even" || isEverythingAssigned);
   const totalPaidAmount = activeClients.reduce((sum, c) => sum + (c.paid ? c.amount : 0), 0);
 
   const setSplitMode = (val: "even" | "items") => {
@@ -337,9 +343,9 @@ export function useSplitBill(
         toast.success(`Pago de ${client.name} procesado exitosamente`);
         setActivePaymentIndex(null);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      toast.error("Error al procesar el pago: " + (e.message || "Error desconocido"));
+      toast.error("Error al procesar el pago: " + (e instanceof Error && e.message ? e.message : "Error desconocido"));
     } finally {
       setIsSubmitProcessing(false);
     }
