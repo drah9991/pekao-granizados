@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { VStack } from "@astryxdesign/core/VStack";
 import { IceCream, ShieldCheck, Zap, Layers } from "lucide-react";
 import { useBranding } from "@/context/BrandingContext";
 import { InteractiveCursor } from "@/components/ui/InteractiveCursor";
-import { useAuthPage } from "@/hooks/useAuthPage";
+import { GOOGLE_RETURN_PARAM, useAuthPage } from "@/hooks/useAuthPage";
 import LoginForm from "@/components/auth/LoginForm";
 import SignupForm from "@/components/auth/SignupForm";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { StoreSelectorDialog } from "@/components/auth/StoreSelectorDialog";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -27,9 +29,19 @@ export default function Auth() {
     availableStores, 
     handleSelectStoreAndProceed, 
     handleLogin, 
-    handleSignup 
+    handleSignup,
+    handleGoogleLogin,
+    completeOAuthLogin,
   } = useAuthPage();
   const [searchParams] = useSearchParams();
+  // Una sola vez por visita: en desarrollo StrictMode monta los efectos dos veces.
+  const hasHandledOAuthReturn = useRef(false);
+
+  useEffect(() => {
+    if (!searchParams.has(GOOGLE_RETURN_PARAM) || hasHandledOAuthReturn.current) return;
+    hasHandledOAuthReturn.current = true;
+    completeOAuthLogin();
+  }, [searchParams, completeOAuthLogin]);
 
   useEffect(() => {
     const ref = searchParams.get("ref");
@@ -177,6 +189,9 @@ export default function Auth() {
               ) : (
                 <SignupForm isLoading={isLoading} onSignup={handleSignup} />
               )}
+
+              <Divider label="o" />
+              <GoogleSignInButton isLoading={isLoading} onClick={handleGoogleLogin} />
             </VStack>
           </Card>
 
