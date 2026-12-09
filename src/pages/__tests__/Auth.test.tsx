@@ -23,7 +23,6 @@ vi.mock("@/hooks/useAuthPage", () => ({
     availableStores: [],
     handleSelectStoreAndProceed: vi.fn(),
     handleLogin: vi.fn(),
-    handleSignup: vi.fn(),
     handleGoogleLogin,
     completeOAuthLogin,
   }),
@@ -47,15 +46,12 @@ describe("Auth page", () => {
     completeOAuthLogin.mockReset();
   });
 
-  it("offers signing in with Google in both modes", async () => {
+  it("offers signing in with Google", async () => {
     const user = userEvent.setup();
     renderAuth();
 
     await user.click(screen.getByRole("button", { name: /continuar con google/i }));
     expect(handleGoogleLogin).toHaveBeenCalledTimes(1);
-
-    await user.click(screen.getByRole("radio", { name: /registro/i }));
-    expect(screen.getByRole("button", { name: /continuar con google/i })).toBeVisible();
   });
 
   it("finishes the Google sign-in when Google sends the user back", () => {
@@ -77,16 +73,12 @@ describe("Auth page", () => {
     expect(screen.queryByRole("button", { name: /registrar en el sistema/i })).not.toBeInTheDocument();
   });
 
-  it("switches to the signup form and back", async () => {
-    const user = userEvent.setup();
+  // Solo personal invitado: el alta la hace un administrador.
+  it("does not offer public signup", () => {
     renderAuth();
 
-    await user.click(screen.getByRole("radio", { name: /registro/i }));
-    expect(visibleButton(/registrar en el sistema/i)).toBeVisible();
-    expect(screen.queryByRole("button", { name: /ingresar al sistema/i })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("radio", { name: /acceso/i }));
-    expect(visibleButton(/ingresar al sistema/i)).toBeVisible();
+    expect(screen.queryByRole("radio", { name: /registro/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /registrar en el sistema/i })).not.toBeInTheDocument();
   });
 
   it("shows the store brand name", () => {

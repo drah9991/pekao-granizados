@@ -12,6 +12,8 @@ export type { StoreOption };
 export const GOOGLE_RETURN_PARAM = "oauth";
 const GOOGLE_RETURN_PATH = `/auth?${GOOGLE_RETURN_PARAM}=google`;
 
+export const NOT_ENABLED_MESSAGE = "Tu cuenta no está habilitada en el sistema. Pide acceso al administrador de tu sede.";
+
 export function useAuthPage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -23,16 +25,23 @@ export function useAuthPage() {
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const loginClientRef = useRef<PostLoginClient>(supabase);
 
-  const applyPostLogin = (result: PostLoginResult, userId: string, validatedMessage: string) => {
+  const applyPostLogin = async (result: PostLoginResult, userId: string, validatedMessage: string) => {
+    if (result.kind === "not-enabled") {
+      // La sesión ya existe: se cierra para que la cuenta no quede dentro sin sede ni permisos.
+      await loginClientRef.current.auth.signOut();
+      toast.error(NOT_ENABLED_MESSAGE);
+      return false;
+    }
     if (result.kind === "choose-store") {
       setAvailableStores(result.stores);
       setPendingUserId(userId);
       setStoreModalIsOpen(true);
       toast.success(`${validatedMessage} Elige tu sucursal para continuar.`);
-      return;
+      return true;
     }
     toast.success("¡Bienvenido al sistema!");
     navigate(result.path);
+    return true;
   };
 
   /** Lleva a Google. Sin error el navegador sale de la app, así que la carga queda activa. */
@@ -72,8 +81,7 @@ export function useAuthPage() {
         return;
       }
       loginClientRef.current = supabase;
-      const result = await resolvePostLogin(supabase, user.id, { sendNewAccountsToOnboarding: true });
-      applyPostLogin(result, user.id, "Cuenta de Google validada.");
+      await applyPostLogin(await resolvePostLogin(supabase, user.id), user.id, "Cuenta de Google validada.");
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "Error desconocido";
       console.error("Error completing Google sign-in:", error);
@@ -116,8 +124,7 @@ export function useAuthPage() {
       }
       // La sesión vive en clientToUse (con "recordarme" apagado no es el cliente global).
       loginClientRef.current = clientToUse;
-      applyPostLogin(await resolvePostLogin(clientToUse, user.id), user.id, "Credenciales validadas.");
-      return true;
+      return await applyPostLogin(await resolvePostLogin(clientToUse, user.id), user.id, "Credenciales validadas.");
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "Error desconocido";
       console.error("Error logging in:", error);
@@ -149,40 +156,6 @@ export function useAuthPage() {
     }
   };
 
-  const handleSignup = async (email: string, password: string, fullName: string) => {
-    setIsLoading(true);
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password: password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-          },
-        },
-      });
-
-      if (error) throw error;
-
-      if (!data.user) {
-        toast.info("¡Cuenta creada! Por favor, revisa tu correo para verificarla.");
-        navigate("/auth"); 
-        return true;
-      }
-
-      toast.success("¡Cuenta creada exitosamente!");
-      navigate("/onboarding"); 
-      return true;
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
-      console.error("Error signing up:", error);
-      toast.error("Error al crear cuenta: " + msg);
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return {
     isLoading,
     rememberMe,
@@ -192,7 +165,6 @@ export function useAuthPage() {
     availableStores,
     handleSelectStoreAndProceed,
     handleLogin,
-    handleSignup,
     handleGoogleLogin,
     completeOAuthLogin,
   };

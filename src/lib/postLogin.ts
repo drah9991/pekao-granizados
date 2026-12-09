@@ -13,25 +13,16 @@ export interface StoreOption {
 
 export type PostLoginResult =
   | { kind: "choose-store"; stores: StoreOption[] }
-  | { kind: "navigate"; path: "/dashboard" | "/onboarding" };
-
-interface PostLoginOptions {
-  /**
-   * Una cuenta sin rol ni sede va a /onboarding, como tras el registro por correo. Se usa al volver
-   * de Google, donde el primer acceso también es el alta. El acceso con contraseña no lo activa.
-   */
-  sendNewAccountsToOnboarding?: boolean;
-}
+  | { kind: "navigate"; path: "/dashboard" }
+  /** Cuenta sin rol ni sede: solo entra personal que un administrador dio de alta. */
+  | { kind: "not-enabled" };
 
 /**
- * Qué sigue tras autenticar a un usuario: elegir sede si puede operar en varias, o entrar. Si solo
- * le queda una sede y su perfil apunta a otra, el perfil se actualiza a esa.
+ * Qué sigue tras autenticar a un usuario: rechazarlo si no es personal habilitado, elegir sede si
+ * puede operar en varias, o entrar. Si solo le queda una sede y su perfil apunta a otra, el perfil
+ * se actualiza a esa.
  */
-export async function resolvePostLogin(
-  client: PostLoginClient,
-  userId: string,
-  { sendNewAccountsToOnboarding = false }: PostLoginOptions = {},
-): Promise<PostLoginResult> {
+export async function resolvePostLogin(client: PostLoginClient, userId: string): Promise<PostLoginResult> {
   const [{ data: allStores }, { data: profile }, { data: roleRow }] = await Promise.all([
     client.from("stores").select("id, name, address").order("name", { ascending: true }),
     // is_superadmin existe en la base pero no en types.ts: se pide con "*".
@@ -42,8 +33,9 @@ export async function resolvePostLogin(
   const userRole = roleRow?.role ?? null;
   const isSuperAdmin = profile != null && "is_superadmin" in profile && profile.is_superadmin === true;
 
-  if (sendNewAccountsToOnboarding && !userRole && !isSuperAdmin && !profile?.store_id) {
-    return { kind: "navigate", path: "/onboarding" };
+  // Registro público, primer acceso con Google o cliente de la app móvil: nada que hacer en el POS.
+  if (!userRole && !isSuperAdmin && !profile?.store_id) {
+    return { kind: "not-enabled" };
   }
 
   const stores = storesForLogin(allStores ?? [], { userRole, isSuperAdmin, profileStoreId: profile?.store_id });
