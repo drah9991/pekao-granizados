@@ -153,7 +153,29 @@ personalización y con el nombre como clave React mezclaba esas filas.
 - **`ListItem` con `label` string** se trunca a una línea; para textos largos pasar un nodo
   (`<Text>…</Text>`), que sí hace salto de línea.
 
-Siguiente en POS: `ProductCustomizationDialog`, `SplitBillDialog` (y `split-bill/`), `SyncDrawer`,
+Eliminado: `ProductCustomizationDialog`. Nada lo abría desde `b4fcb05` (mayo de 2026): tocar un
+producto lo agrega directo al carrito y el tamaño y los toppings se eligen en la fila del carrito. Antes
+de migrar un componente, comprobar que algo lo muestra (grep de quien cambia su estado de apertura).
+
+Migrado también: `SplitBillDialog` y `split-bill/` (modo con `SegmentedControl`, partes y clientes en
+`List`, avisos con `Banner`, método de pago con `SegmentedControl`). Tests en
+`src/hooks/__tests__/useSplitBill.test.ts` (reglas de reparto y cobro) y
+`src/components/pos/__tests__/SplitBillDialog.test.tsx`. Dos fallos corregidos de paso:
+
+- **"Por artículos" se daba por pagada al entrar:** con los dos clientes vacíos, `isFullySettled` era
+  verdadero y "Nueva venta / Finalizar" vaciaba el carrito sin cobrar. Ahora exige al menos un pago, que
+  todo cliente con productos haya pagado y que no queden unidades sin asignar.
+- **"Ver" comprobante** usaba la posición entre los pagados contra la lista completa: con un cliente
+  sin productos delante abría el comprobante de otro o ninguno.
+
+- **Colores de texto:** `Text` solo admite primary/secondary/disabled/placeholder/accent/inherit. Para
+  estados usar el `status` del campo (error en el propio input) o un `Token` de color.
+- **Botón con texto corto y nombre largo:** `<Button label="Cobrar a Cliente 1">Cobrar</Button>`
+  (`children` es el texto visible; `label` el nombre accesible).
+- **Pendiente fuera de la migración:** en partes iguales cada venta lleva cantidades fraccionarias
+  (1 producto entre 2 = 0,5 por venta); `useSplitBill` aún tipa `processSale` y `orderData` con `any`.
+
+Siguiente en POS: `SyncDrawer`,
 `TankLevelIndicator`, `NotificationCenter`, `POS.tsx` y por último `PaymentDialog`.
 
 ## Fase 1: equivalencias shadcn → Astryx
