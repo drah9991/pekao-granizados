@@ -174,8 +174,13 @@ Migrado también: `SplitBillDialog` y `split-bill/` (modo con `SegmentedControl`
 - **Pendiente fuera de la migración:** en partes iguales cada venta lleva cantidades fraccionarias
   (1 producto entre 2 = 0,5 por venta); `useSplitBill` aún tipa `processSale` y `orderData` con `any`.
 
-Siguiente en POS: `SyncDrawer`,
-`TankLevelIndicator`, `NotificationCenter`, `POS.tsx` y por último `PaymentDialog`.
+Migrado también: `SyncDrawer` → `Drawer` con `DrawerHeader` (estado de conexión en un `Token`), ventas
+rechazadas en un `Banner` de error con `List`, pendientes en `List` (una fila por venta: productos,
+método de pago y fecha) y `EmptyState`. El formato del payload offline pasó a
+`pos/sync/syncOrderFormat.ts`, con tests. El método de pago se muestra en español ("Tarjeta" y no
+"card").
+
+Siguiente en POS: `TankLevelIndicator`, `NotificationCenter`, `POS.tsx` y por último `PaymentDialog`.
 
 ## Fase 1: equivalencias shadcn → Astryx
 
