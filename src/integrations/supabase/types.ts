@@ -19,6 +19,7 @@ export type Database = {
         Row: {
           addresses: Json | null
           created_at: string | null
+          document_id: string | null
           email: string | null
           id: string
           last_order_at: string | null
@@ -30,6 +31,7 @@ export type Database = {
         Insert: {
           addresses?: Json | null
           created_at?: string | null
+          document_id?: string | null
           email?: string | null
           id?: string
           last_order_at?: string | null
@@ -41,6 +43,7 @@ export type Database = {
         Update: {
           addresses?: Json | null
           created_at?: string | null
+          document_id?: string | null
           email?: string | null
           id?: string
           last_order_at?: string | null
@@ -444,6 +447,8 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string | null
+          email: string | null
+          full_name: string | null
           id: string
           name: string | null
           phone: string | null
@@ -451,6 +456,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          email?: string | null
+          full_name?: string | null
           id: string
           name?: string | null
           phone?: string | null
@@ -458,6 +465,8 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          email?: string | null
+          full_name?: string | null
           id?: string
           name?: string | null
           phone?: string | null

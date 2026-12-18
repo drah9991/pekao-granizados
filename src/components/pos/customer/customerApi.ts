@@ -29,17 +29,29 @@ export const UNREGISTERED_CUSTOMER: Customer = {
 };
 
 /**
- * Busca por nombre, teléfono o documento (máx. 5). Mismo filtro que antes de la migración.
- * Pendiente: el texto entra sin escapar en `.or()`, así que una coma o un paréntesis lo altera.
+ * Convierte el texto del cajero en un valor seguro para `ilike` dentro de `.or()` de PostgREST.
+ * Escapa los comodines de LIKE (`%`, `_`, `\\`) para que se busquen literalmente y envuelve el
+ * patrón en comillas dobles: así una coma, un punto o un paréntesis no rompen el filtro.
  */
+export function toIlikeOrValue(term: string): string {
+  const likeEscaped = term.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const quoted = `%${likeEscaped}%`.replace(/[\\"]/g, (c) => `\\${c}`);
+  return `"${quoted}"`;
+}
+
+/** Busca por nombre, teléfono o documento (máx. 5). */
 export async function searchCustomers(query: string): Promise<Customer[]> {
   const term = query.trim();
   if (term.length < MIN_SEARCH_LENGTH) return [];
 
+  const pattern = toIlikeOrValue(term);
+
   const { data, error } = await supabase
     .from("customers")
     .select(CUSTOMER_COLUMNS)
-    .or(`name.ilike.%${query}%,phone.ilike.%${query}%,document_id.ilike.%${query}%`)
+    .or(
+      ["name", "phone", "document_id"].map((column) => `${column}.ilike.${pattern}`).join(","),
+    )
     .limit(MAX_RESULTS);
 
   if (error) throw error;

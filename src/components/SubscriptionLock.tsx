@@ -2,9 +2,10 @@ import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Lock, CreditCard, AlertTriangle, DownloadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { buildWompiRenewalUrl } from '@/lib/wompiRenewal';
 
 export const SubscriptionLock: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { subscriptionStatus, isLoading, userRole } = useAuth();
+  const { subscriptionStatus, isLoading, userRole, storeId } = useAuth();
 
   // If loading or no active session, just render children (auth routing handles protection)
   if (isLoading || !subscriptionStatus) {
@@ -15,6 +16,8 @@ export const SubscriptionLock: React.FC<{ children: React.ReactNode }> = ({ chil
   if (subscriptionStatus !== 'inactive') {
     return <>{children}</>;
   }
+
+  const renewalUrl = buildWompiRenewalUrl(import.meta.env.VITE_WOMPI_SUBSCRIPTION_LINK, storeId);
 
   // If inactive, block access
   return (
@@ -40,22 +43,20 @@ export const SubscriptionLock: React.FC<{ children: React.ReactNode }> = ({ chil
         </div>
 
         <div className="flex flex-col gap-3 pt-4">
-          {userRole === 'owner' || userRole === 'admin' ? (
+          {(userRole === 'owner' || userRole === 'admin') && renewalUrl ? (
             <Button 
               className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white" 
               size="lg"
-              onClick={() => {
-                // TODO: Reemplazar "TU_LINK_WOMPI" por el código de tu link de pago de Wompi de 50.000 COP
-                const wompiLink = `https://checkout.wompi.co/l/TU_LINK_WOMPI?referencia=${storeId}_${Date.now()}`;
-                window.open(wompiLink, '_blank');
-              }}
+              onClick={() => window.open(renewalUrl, '_blank', 'noopener,noreferrer')}
             >
               <CreditCard className="w-4 h-4" />
               Renovar Suscripción (Pagar)
             </Button>
           ) : (
             <p className="text-sm text-amber-600 dark:text-amber-400 font-medium pb-2">
-              Por favor, contacta al administrador de la tienda para renovar la suscripción.
+              {userRole === 'owner' || userRole === 'admin'
+                ? 'Contacta al soporte de Pekao para renovar la suscripción.'
+                : 'Por favor, contacta al administrador de la tienda para renovar la suscripción.'}
             </p>
           )}
           

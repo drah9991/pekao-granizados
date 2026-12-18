@@ -110,9 +110,8 @@ Tests en `CustomerSelection.test.tsx` (con Supabase simulado).
 - **Servidor de desarrollo:** al importar un componente de Astryx por primera vez, Vite reoptimiza
   dependencias y recarga; una pantalla abierta puede mostrar "Failed to fetch dynamically imported
   module". Se resuelve recargando; no afecta al build.
-- **Pendiente fuera de la migración:** `searchCustomers` mete el texto sin escapar en `.or()` de
-  Supabase (una coma o un paréntesis altera el filtro) y `types.ts` no tiene `customers.document_id`
-  aunque la migración `20260308000000` lo crea.
+- **Corregido (2026-12-18):** `searchCustomers` escapa el texto en `.or()` (`toIlikeOrValue`) y
+  `types.ts` ya tiene `customers.document_id`.
 
 - **Montos que se editan en vivo:** `NumberInput` de Astryx solo confirma al salir del campo o con
   Enter. Si el total debe actualizarse mientras se escribe, usar `TextInput` con
