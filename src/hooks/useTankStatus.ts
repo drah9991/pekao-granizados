@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { errorMessage } from '@/lib/errorMessage';
 import { useAuth } from "@/context/AuthContext";
 import { useTurn } from "@/hooks/useTurn";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { offlineService } from "@/lib/OfflineService";
 
-export interface TankStatus {
+export type TankStatus = {
   id: string;
   store_id: string;
   name: string;
@@ -15,7 +16,7 @@ export interface TankStatus {
   percentage: number;
   updated_at: string;
   inventory_item_id: string | null;
-}
+};
 
 export function useTankStatus(customStoreId?: string | null) {
   const { storeId: authStoreId } = useAuth();
@@ -34,8 +35,8 @@ export function useTankStatus(customStoreId?: string | null) {
       }
 
       try {
-        const { data, error } = await (supabase
-          .from('vw_tank_percentages') as ReturnType<typeof supabase.from<'inventory_items'>>)
+        const { data, error } = await supabase
+          .from('vw_tank_percentages')
           .select('*')
           .eq('store_id', storeId)
           .order('name', { ascending: true });
@@ -128,7 +129,7 @@ export function useInitializeTanks(customStoreId?: string | null) {
     },
     onError: (error: unknown) => {
       console.error("Error initializing tanks:", error);
-      const msg = error instanceof Error ? error.message : 'Error desconocido';
+      const msg = errorMessage(error);
       toast.error(`Error al inicializar tanques: ${msg}`);
     }
   });

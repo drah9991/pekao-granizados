@@ -45,7 +45,7 @@ Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system 
 - Commits: Conventional Commits in Spanish (`feat(db): …`, `fix(menu): …`).
 - Files: hooks `useCamelCase.ts`, pages/components `PascalCase.tsx`.
 - Current working branch is `staging`; `main` is production.
-- Gotchas: `src/store/` and `src/stores/` both exist (prefer `src/store/`); migration timestamps must
+- Gotchas: Zustand stores live in `src/store/` only; migration timestamps must
   be unique. Never commit `.env*` files, only `*.example`.
 
 ## Available Resources

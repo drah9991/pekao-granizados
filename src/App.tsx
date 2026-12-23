@@ -17,11 +17,12 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
 import { ToastContainer, setupGlobalErrorHandling } from "@/lib/toast";
 
-// Eager imports — critical path (landing, login, 404)
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import NotFound from "./pages/NotFound";
-import Onboarding from "./pages/Onboarding";
+// Todas las páginas van lazy (Suspense global alrededor de <Routes>) para que el entry
+// no arrastre zod, react-hook-form ni framer-motion (LoginForm, Index, NotFound).
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 
 // Lazy imports — code-split per route
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -48,7 +49,6 @@ const InventoryManagement = lazy(() => import("./components/settings/InventoryMa
 
 const RecipeManagement = lazy(() => import("./components/settings/RecipeManagement").then(m => ({ default: m.RecipeManagement })));
 const DigitalMenu = lazy(() => import("./pages/DigitalMenu"));
-const PrintManagerModule = lazy(() => import("./pages/PrintManagerModule"));
 const Workflow = lazy(() => import("./pages/Workflow"));
 const SuperAdmin = lazy(() => import("./pages/SuperAdmin"));
 const LoyaltyCRM = lazy(() => import("./pages/CRM/Loyalty"));
@@ -110,6 +110,7 @@ const App = () => {
         <Analytics />
         <BrandingProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
@@ -152,18 +153,6 @@ const App = () => {
                     <ErrorBoundary fallbackTitle="Error en Punto de Venta">
                       <Suspense fallback={<PageLoader />}>
                         <POS />
-                      </Suspense>
-                    </ErrorBoundary>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/print-center"
-                element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "cashier"]}>
-                    <ErrorBoundary fallbackTitle="Error en Centro de Copiado">
-                      <Suspense fallback={<PageLoader />}>
-                        <PrintManagerModule />
                       </Suspense>
                     </ErrorBoundary>
                   </ProtectedRoute>
@@ -244,7 +233,7 @@ const App = () => {
               <Route
                 path="/crm/loyalty"
                 element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "owner"]}>
+                  <ProtectedRoute requiredRole={["admin", "manager"]}>
                     <ErrorBoundary fallbackTitle="Error en Fidelización (CRM)">
                       <Suspense fallback={<PageLoader />}>
                         <LoyaltyCRM />
@@ -280,7 +269,7 @@ const App = () => {
               <Route
                 path="/expenses"
                 element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "owner"]}>
+                  <ProtectedRoute requiredRole={["admin", "manager"]}>
                     <ErrorBoundary fallbackTitle="Error en Gastos">
                       <Suspense fallback={<PageLoader />}>
                         <Expenses />
@@ -304,7 +293,7 @@ const App = () => {
               <Route
                 path="/settings/affiliates"
                 element={
-                  <ProtectedRoute requiredRole={["admin", "owner"]}>
+                  <ProtectedRoute requiredRole={["admin"]}>
                     <ErrorBoundary fallbackTitle="Error en Afiliados">
                       <Suspense fallback={<PageLoader />}>
                         <Affiliates />
@@ -328,7 +317,7 @@ const App = () => {
               <Route
                 path="/inventory"
                 element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "owner", "store_manager"]}>
+                  <ProtectedRoute requiredRole={["admin", "manager"]}>
                     <ErrorBoundary fallbackTitle="Error en Inventario">
                       <Suspense fallback={<PageLoader />}>
                         <Inventory />
@@ -389,6 +378,7 @@ const App = () => {
                   </ProtectedRoute>
                 }
               />
+
               <Route
                 path="/reports"
                 element={
@@ -455,6 +445,7 @@ const App = () => {
 {/* Catch-all route */}
 <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </BrandingProvider>
       </TooltipProvider>

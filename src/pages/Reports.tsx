@@ -2,19 +2,19 @@ import React from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Loader2, RefreshCcw } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { useReports } from "@/hooks/useReports";
 import ReportFilters from "@/components/reports/ReportFilters";
 import ReportStats from "@/components/reports/ReportStats";
 import ReportDataInspector from "@/components/reports/ReportDataInspector";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
 };

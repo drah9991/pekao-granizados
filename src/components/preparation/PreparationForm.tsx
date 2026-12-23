@@ -7,9 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Beaker, Scale } from "lucide-react";
 import { STOCK_INCREASE_DENIED_MESSAGE } from "@/lib/permissions";
 import YieldProjection from "./YieldProjection";
+import type { Product, Size } from "@/hooks/usePreparation";
 
 interface PreparationFormProps {
-  products: Record<string, unknown>[];
+  products: Product[];
   selectedProductId: string;
   onProductChange: (id: string) => void;
   liters: string;
@@ -21,7 +22,7 @@ interface PreparationFormProps {
   onRegister: () => void;
   isProcessing: boolean;
   isEmptying: boolean;
-  sizes: Record<string, unknown>[];
+  sizes: Size[];
   /** Registrar una preparación suma litros: solo admin/gerente. */
   canRegister: boolean;
 }

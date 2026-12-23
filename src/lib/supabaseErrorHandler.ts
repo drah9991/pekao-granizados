@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { useNotificationStore, captureErrorDetails } from '@/stores/notificationStore';
+import { useNotificationStore, captureErrorDetails } from '@/store/notificationStore';
 import { toast } from 'sonner';
 
 // Wrapper para queries de Supabase que captura errores automáticamente

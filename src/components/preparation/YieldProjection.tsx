@@ -1,11 +1,12 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Scale } from "lucide-react";
+import type { Product, Size } from "@/hooks/usePreparation";
 
 interface YieldProjectionProps {
   liters: string;
-  selectedFlavor: Record<string, unknown>;
-  sizes: Record<string, unknown>[];
+  selectedFlavor: Product | undefined;
+  sizes: Size[];
 }
 
 export default function YieldProjection({ liters, selectedFlavor, sizes }: YieldProjectionProps) {

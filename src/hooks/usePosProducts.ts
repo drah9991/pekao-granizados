@@ -19,7 +19,7 @@ interface CategoryRow {
 }
 
 /**
- * Forma de la caché ['products-grid', storeId]. usePOS, useProducts, useSales y usePrintCenter la
+ * Forma de la caché ['products-grid', storeId]. usePOS, useProducts, useSales la
  * leen, la invalidan o la actualizan (p. ej. el stock optimista tras una venta): no cambiarla.
  */
 interface GridData {

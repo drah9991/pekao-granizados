@@ -42,7 +42,8 @@ const COLOR_PRESETS = [
 
 export default function ProductTypesMaster() {
   const { storeId } = useAuth();
-  const types = useConfigStore((state) => state.productTypes);
+  // El store tipa productTypes como Record<string, unknown>[]; las filas son ProductTypeConfig
+  const types = useConfigStore((state) => state.productTypes) as ProductTypeConfig[];
   const loading = useConfigStore((state) => state.loading);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
 
@@ -100,6 +101,7 @@ export default function ProductTypesMaster() {
       const payload = {
         ...formData,
         code: formData.code.toLowerCase().replace(/\s+/g, '_'),
+        label: formData.label,
         store_id: editingType ? editingType.store_id : storeId || null
       };
 

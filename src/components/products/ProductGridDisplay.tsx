@@ -134,7 +134,8 @@ export default function ProductGridDisplay({
           <tbody className="divide-y divide-border text-[11px] font-bold text-foreground">
             {paginatedProducts.map((product) => {
               const price = product.price || 0;
-              const cost = parseFloat(product.cost as string) || 0;
+              // cost viene tipado como number, pero se conserva parseFloat por si llega como string
+              const cost = parseFloat(product.cost as unknown as string) || 0;
               const utility = price - cost;
               const utilityPercent = price > 0 ? (utility / price) * 100 : 0;
               const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;

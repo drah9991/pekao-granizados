@@ -19,6 +19,10 @@ const SplitBillDialog = lazy(() => import("@/components/pos/SplitBillDialog"));
 const ReceiptDialog = lazy(() => import("@/components/pos/ReceiptDialog"));
 const ShortcutsHelpDialog = lazy(() => import("@/components/pos/ShortcutsHelpDialog"));
 
+// Tipo de la orden que espera ReceiptDialog (no se exporta desde el componente).
+// usePOSPage tipa lastOrder como Record<string, unknown>, aunque en runtime trae esta forma.
+type ReceiptLastOrder = React.ComponentProps<typeof ReceiptDialog>["lastOrder"];
+
 export default function POS() {
   const {
     cart, updateQuantity, removeItem, subtotal, discount, setDiscount, discountType, setDiscountType,
@@ -197,7 +201,7 @@ export default function POS() {
             setLastOrder(null);
             setViewMode("products");
           }}
-          lastOrder={lastOrder}
+          lastOrder={lastOrder as unknown as ReceiptLastOrder}
         />
 
         <ShortcutsHelpDialog

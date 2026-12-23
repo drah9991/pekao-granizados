@@ -10,10 +10,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Trash2, Plus, Save, Loader2, Beaker } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface RecipeIngredient {
+// Alias de tipo (no interface) para que sea asignable a Json en products.recipe
+type RecipeIngredient = {
   inventory_item_id: string;
   quantity: number;
-}
+};
 
 export function RecipeBuilder() {
   const queryClient = useQueryClient();
@@ -69,7 +70,7 @@ export function RecipeBuilder() {
     setSelectedProductId(productId);
     const product = products?.find(p => p.id === productId);
     if (product && product.recipe && Array.isArray(product.recipe)) {
-      setIngredients(product.recipe);
+      setIngredients(product.recipe as RecipeIngredient[]);
     } else {
       setIngredients([]);
     }

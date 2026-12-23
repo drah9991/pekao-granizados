@@ -27,7 +27,7 @@ export const APP_THEMES: AppTheme[] = [
     name: '🔵 Click & Snack Hub', 
     primaryColor: '#0ea5e9', 
     borderColor: '#00e5ff', 
-    description: 'Estética Deep Space, ideal para la zona gamer y centro de copiado',
+    description: 'Estética Deep Space, ideal para la zona gamer',
     hslBase: { h: 200, s: 95, l: 45 }
   },
   { 

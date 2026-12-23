@@ -114,7 +114,7 @@ export function CashTransactionTable({ orders, loading, summary }: CashTransacti
             <tbody className="divide-y divide-white/[0.03]">
               {paginatedOrders.map((order, idx) => {
                 const payment = order.payment && typeof order.payment === 'object' ? order.payment : { method: 'cash' };
-                const method = payment.method;
+                const method = payment.method as string;
 
                 return (
                   <motion.tr 

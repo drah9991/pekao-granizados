@@ -30,11 +30,9 @@ export const printReceipt = (order: OrderWithDetails, storeName?: string) => {
   const safeStoreName = escapeHtml((storeName || "Punto Play Pausa").toUpperCase());
   const safeOrderId = escapeHtml(order.id.slice(0, 8).toUpperCase());
   const safeCustomer = escapeHtml(order.customer_details?.name || "VENTA MOSTRADOR");
-  const rawPayment = (
-    (order as Record<string, unknown>).payment_method ||
-    ((order as Record<string, unknown>).payment as Record<string, unknown>)?.method ||
-    "EFECTIVO"
-  );
+  const payment = order.payment;
+  const rawPayment =
+    (payment && typeof payment === "object" && !Array.isArray(payment) && payment.method) || "EFECTIVO";
   const safePayment = escapeHtml(String(rawPayment).toUpperCase());
 
   printWindow.document.write(`

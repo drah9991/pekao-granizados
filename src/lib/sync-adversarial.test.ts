@@ -130,7 +130,7 @@ describe("Adversarial Sync Queue Tests", () => {
 
   describe("sw.ts syncOrders behavior", () => {
     it("should remove validation errors and continue processing subsequent orders in the service worker", async () => {
-      let syncQueue = [
+      const syncQueue = [
         { id: "sw-validation-fail", payload: { item: "bad" } },
         { id: "sw-success-1", payload: { item: "good1" } },
         { id: "sw-success-2", payload: { item: "good2" } }
@@ -193,7 +193,7 @@ describe("Adversarial Sync Queue Tests", () => {
     });
 
     it("should break the loop on network failure to avoid out-of-order execution or continuous failures", async () => {
-      let syncQueue = [
+      const syncQueue = [
         { id: "sw-network-fail", payload: { item: "offline" } },
         { id: "sw-success-item", payload: { item: "good" } }
       ];

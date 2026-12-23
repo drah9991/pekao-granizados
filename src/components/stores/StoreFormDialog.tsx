@@ -7,11 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Store as StoreIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { Json } from "@/integrations/supabase/types";
+import type { StoreRecord } from "@/components/stores/StoreCard";
 
 interface StoreFormDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  editingStore: Record<string, unknown> | null;
+  editingStore: StoreRecord | null;
   onSave: () => void;
   isProcessing: boolean;
 }
@@ -22,7 +24,7 @@ export default function StoreFormDialog({ isOpen, onClose, editingStore, onSave,
     address: "",
     currency: "COP",
     tax_rate: "0",
-    config: {} as Record<string, unknown>,
+    config: {} as Json,
   });
 
   useEffect(() => {
@@ -61,9 +63,9 @@ export default function StoreFormDialog({ isOpen, onClose, editingStore, onSave,
       }
       onSave();
       onClose();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("Error saving store:", e);
-      toast.error(`Error al guardar nodo: ${e.message || 'Error desconocido'}`);
+      toast.error(`Error al guardar nodo: ${(e as { message?: string }).message || 'Error desconocido'}`);
     }
   };
 

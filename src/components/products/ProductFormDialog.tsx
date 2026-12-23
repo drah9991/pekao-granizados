@@ -5,6 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tables, Json, Enums } from "@/integrations/supabase/types";
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useProductComboOptions } from "@/hooks/useProductComboOptions";
@@ -19,6 +20,8 @@ import { InventarioModoTab } from "@/components/products/InventarioModoTab";
 type Product = Tables<'products'>;
 type ProductType = Enums<'product_type'>;
 type SkuAcronym = Tables<'sku_acronyms'>;
+// Entrada de variante guardada en products.variants (objeto JSON)
+type VariantEntry = { [key: string]: Json | undefined };
 
 interface ProductFormDialogProps {
   isOpen: boolean;
@@ -40,7 +43,7 @@ interface ProductFormDialogProps {
     stock: string;
     base_volume: string | number;
     unit_measure: string;
-    recipe?: Record<string, unknown>;
+    recipe?: Json | null;
     margin_target: string;
     commission_rate: string;
     supplier_name: string;
@@ -63,7 +66,7 @@ interface ProductFormDialogProps {
     stock: string;
     base_volume: string | number;
     unit_measure: string;
-    recipe?: Record<string, unknown>;
+    recipe?: Json | null;
     margin_target: string;
     commission_rate: string;
     supplier_name: string;
@@ -116,7 +119,8 @@ export default function ProductFormDialog({
   const isCombo = formData.type === "combo";
   const displayType = isCombo ? "combo" : "normal";
 
-  const combo = useProductComboOptions(isOpen, formData, setFormData, storeId);
+  // recipe es Json en BD; el hook lo declara como Record (y ya maneja el caso string en runtime)
+  const combo = useProductComboOptions(isOpen, formData as Parameters<typeof useProductComboOptions>[1], setFormData, storeId);
 
   const handleTypeChange = (val: string) => {
     if (val === "combo") {
@@ -134,7 +138,7 @@ export default function ProductFormDialog({
     } else if (!isCombo && activeTab === "productos_combo") {
       setActiveTab("datos");
     }
-  }, [formData.type, activeTab]);
+  }, [isCombo, activeTab]);
 
   React.useEffect(() => {
     if (storeId && isOpen) {
@@ -148,8 +152,9 @@ export default function ProductFormDialog({
       };
 
       const fetchCategories = async () => {
-        const { data } = await supabase
-          .from("categories")
+        // 'categories' no está en los tipos generados; typedFrom ejecuta el mismo supabase.from('categories')
+        const { data } = await typedFrom
+          .categories()
           .select("id, name, store_id")
           .or(`store_id.eq.${storeId},store_id.is.null`)
           .eq("is_active", true)
@@ -251,16 +256,16 @@ export default function ProductFormDialog({
 
   // Variants handlers
   const getVariantPriceVal = (sizeId: string): string => {
-    const variants = formData.variants as any;
+    const variants = formData.variants;
     if (!variants || !Array.isArray(variants)) return "";
-    const found = variants.find((v: any) => v.size_id === sizeId || v.id === sizeId);
+    const found = (variants as VariantEntry[]).find((v) => v.size_id === sizeId || v.id === sizeId);
     return found && typeof found.price === 'number' ? found.price.toString() : "";
   };
 
   const handleVariantPriceValChange = (sizeId: string, priceStr: string) => {
-    const currentVariants = Array.isArray(formData.variants) ? [...formData.variants] : [];
+    const currentVariants: VariantEntry[] = Array.isArray(formData.variants) ? [...formData.variants] as VariantEntry[] : [];
     const val = parseFloat(priceStr);
-    const index = currentVariants.findIndex((v: any) => v.size_id === sizeId || v.id === sizeId);
+    const index = currentVariants.findIndex((v) => v.size_id === sizeId || v.id === sizeId);
 
     if (priceStr.trim() === "" || isNaN(val) || val < 0) {
       if (index >= 0) {

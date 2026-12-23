@@ -98,8 +98,8 @@ export function useInvoices() {
       const selectedOrder = availableOrders.find(o => o.id === selectedOrderId);
       const { error } = await supabase.from('invoices').insert({
         order_id: selectedOrderId,
-        issue_date: new Date().toISOString(),
-        total_amount: selectedOrder?.total || 0
+        issued_at: new Date().toISOString(),
+        total: Number(selectedOrder?.total) || 0
       });
       if (error) throw error;
       toast.success("Factura generada");

@@ -1,6 +1,7 @@
 import React, { Component, ReactNode, ErrorInfo } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { captureError } from '@/lib/sentry';
 
 interface Props {
   children: ReactNode;
@@ -38,19 +39,12 @@ class ModuleErrorBoundary extends Component<Props, State> {
 
     console.error(`Error in ${moduleName || 'Module'}:`, error, errorInfo);
 
-    // Send to error tracking service (Sentry)
-    if (typeof window !== 'undefined' && (window as any).Sentry) {
-      (window as any).Sentry.captureException(error, {
-        contexts: {
-          react: {
-            componentStack: errorInfo.componentStack,
-          },
-        },
-        tags: {
-          module: moduleName || 'unknown',
-        },
-      });
-    }
+    // Send to error tracking service (Sentry). Antes dependía de window.Sentry, que el SDK de npm
+    // nunca define: los errores de módulo no se reportaban.
+    captureError(error, {
+      module: moduleName || 'unknown',
+      componentStack: errorInfo.componentStack,
+    });
 
     if (onError) {
       onError(error, errorInfo);

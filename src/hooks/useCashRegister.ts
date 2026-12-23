@@ -64,14 +64,17 @@ export function useCashRegister(storeId: string | null) {
 
       if (error) throw error;
 
-      const records = (data || []) as Record<string, unknown>[];
-      setOrders(records as OrderRecord[]);
+      const records = (data || []) as OrderRecord[];
+      setOrders(records);
 
       const totals = { cash: 0, transfer: 0, card: 0, qr: 0, total: 0 };
-      records.forEach((order: Record<string, unknown>) => {
+      records.forEach((order) => {
         const amount = Number(order.total) || 0;
         totals.total += amount;
-        const payment = order.payment && typeof order.payment === 'object' ? order.payment : { method: 'cash' };
+        const payment = (order.payment && typeof order.payment === 'object' ? order.payment : { method: 'cash' }) as {
+          method?: unknown;
+          details?: { cash?: unknown; transfer?: unknown };
+        };
         const method = payment.method;
 
         if (method === 'cash') totals.cash += amount;

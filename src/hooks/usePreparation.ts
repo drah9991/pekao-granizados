@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseRpc } from "@/integrations/supabase/types-extensions";
+import { errorMessage } from "@/lib/errorMessage";
+import { Constants, type Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
@@ -14,7 +16,7 @@ export interface Product {
   id: string;
   name: string;
   type: string;
-  recipe?: Record<string, unknown> | unknown[];
+  recipe?: Json;
   base_volume?: number;
   unit_measure?: string;
 }
@@ -125,8 +127,10 @@ export function usePreparation() {
         .select("code")
         .eq("track_mixture_inventory", true);
 
-      const trackableCodes = (typesData || []).map(t => t.code);
-      if (trackableCodes.length === 0) trackableCodes.push("granizado");
+      const configuredCodes = (typesData || []).map(t => t.code);
+      if (configuredCodes.length === 0) configuredCodes.push("granizado");
+      // products.type es un enum: un código propio en el filtro haría fallar toda la consulta.
+      const trackableCodes = Constants.public.Enums.product_type.filter(c => configuredCodes.includes(c));
 
       const { data, error } = await supabase
         .from("products")
@@ -254,7 +258,7 @@ export function usePreparation() {
       fetchCurrentMixtureStock();
       fetchMixtures();
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
+      const msg = errorMessage(error);
       console.error("Error linking tank:", error);
       toast.error("Error al vincular: " + msg);
     } finally {
@@ -315,7 +319,7 @@ export function usePreparation() {
       fetchMixtures();
       fetchRecentLogs(selectedProductId);
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
+      const msg = errorMessage(error);
       toast.error("Error: " + msg);
     } finally {
       setIsEmptying(false);
@@ -347,9 +351,10 @@ export function usePreparation() {
     try {
       // Desde 20261019040000 un cajero no puede sumar stock: sin revisar el error, el
       // kardex registraba la preparación aunque el tanque no cambiara.
-      const { error: adjustErr } = await supabase.rpc('adjust_inventory_item_stock', {
-        item_id: inventoryItemId,
-        quantity: volumeMl
+      const { error: adjustErr } = await supabase.rpc('increment_inventory_stock', {
+        p_item_id: inventoryItemId,
+        p_store_id: storeId,
+        p_amount: volumeMl
       });
       if (adjustErr) throw adjustErr;
 
@@ -363,7 +368,7 @@ export function usePreparation() {
       });
       if (prepMoveErr) {
         // Se revierte la suma para que reintentar no la aplique dos veces.
-        await supabaseRpc('adjust_inventory_item_stock', { item_id: inventoryItemId, quantity: -volumeMl });
+        await supabaseRpc('increment_inventory_stock', { p_item_id: inventoryItemId, p_store_id: storeId, p_amount: -volumeMl });
         throw prepMoveErr;
       }
 
@@ -374,14 +379,14 @@ export function usePreparation() {
       fetchCurrentMixtureStock();
       fetchRecentLogs(selectedProductId);
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
+      const msg = errorMessage(error);
       toast.error("Error: " + msg);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleDeleteLog = async (log: Record<string, unknown>) => {
+  const handleDeleteLog = async (log: Pick<PreparationLog, "id" | "qty" | "product_id">) => {
     if (!confirm(`¿Eliminar registro de ${(log.qty / 1000)}L?`)) return;
 
     try {
@@ -394,15 +399,16 @@ export function usePreparation() {
       if (recipeData && recipeData.length > 0) {
         const invId = recipeData[0].inventory_item_id;
         // Solo se borra el registro si el stock se pudo revertir.
-        const { error: revertErr } = await supabase.rpc('adjust_inventory_item_stock', {
-          item_id: invId,
-          quantity: -log.qty
+        const { error: revertErr } = await supabase.rpc('increment_inventory_stock', {
+          p_item_id: invId,
+          p_store_id: storeId,
+          p_amount: -log.qty
         });
         if (revertErr) throw revertErr;
         const { error: deleteErr } = await supabase.from("movements").delete().eq("id", log.id);
         if (deleteErr) {
           // El registro sigue visible: se vuelve a sumar para que borrarlo otra vez no reste dos veces.
-          await supabaseRpc('adjust_inventory_item_stock', { item_id: invId, quantity: log.qty });
+          await supabaseRpc('increment_inventory_stock', { p_item_id: invId, p_store_id: storeId, p_amount: log.qty });
           throw deleteErr;
         }
         toast.success("Registro eliminado.");
@@ -410,7 +416,7 @@ export function usePreparation() {
         fetchCurrentMixtureStock();
       }
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
+      const msg = errorMessage(error);
       toast.error("Error: " + msg);
     }
   };

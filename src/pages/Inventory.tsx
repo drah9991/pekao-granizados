@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Plus, History } from "lucide-react";
@@ -10,6 +11,21 @@ import { MovementFormDialog } from "@/components/inventory/MovementFormDialog";
 export default function Inventory() {
   const inv = useInventory();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const { setSearchQuery, setSelectedProductForItem, setModalOpen } = inv;
+
+  // Acciones de las notificaciones: ?q= filtra el stock y ?restock= abre el movimiento.
+  useEffect(() => {
+    const query = params.get("q");
+    const restock = params.get("restock");
+    if (query === null && restock === null) return;
+    if (query !== null) setSearchQuery(query);
+    if (restock) {
+      setSelectedProductForItem(restock);
+      setModalOpen(true);
+    }
+    setParams({}, { replace: true });
+  }, [params, setParams, setSearchQuery, setSelectedProductForItem, setModalOpen]);
 
   return (
     <Layout>

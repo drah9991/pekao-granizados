@@ -77,7 +77,13 @@ export default function NotificationSettings() {
       if (settingsData.error) throw settingsData.error;
 
       setRoles(rolesData.data || []);
-      setSettings(settingsData.data || []);
+      // allowed_roles es Json en la BD: se conservan solo los nombres de rol
+      setSettings((settingsData.data || []).map((s) => ({
+        ...s,
+        allowed_roles: Array.isArray(s.allowed_roles)
+          ? s.allowed_roles.filter((r): r is string => typeof r === 'string')
+          : [],
+      })));
     } catch (error: unknown) {
       console.error('Error loading notification settings:', error);
       const message = error instanceof Error ? error.message : 'Error desconocido';

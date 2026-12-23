@@ -22,7 +22,7 @@ export function BoneyardSkeleton({
       name={name} 
       loading={isLoading} 
       className={cn("transition-all duration-500", className)}
-      animation={animate}
+      // Nota: `animate` no se reenvía; Skeleton no tiene prop `animation` (antes se ignoraba en runtime)
     >
       {!isLoading && children}
     </Skeleton>

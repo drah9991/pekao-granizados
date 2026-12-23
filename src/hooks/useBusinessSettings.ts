@@ -71,7 +71,6 @@ export function useBusinessSettings() {
 
   useEffect(() => {
     loadBusinessSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadBusinessSettings = async () => {

@@ -87,7 +87,7 @@ const Onboarding = () => {
         
         {/* Header */}
         <div className="bg-primary/5 p-8 text-center border-b relative">
-          {(userRole === 'admin' || userRole === 'owner') && (
+          {userRole === 'admin' && (
             <Button 
               variant="outline" 
               size="sm" 

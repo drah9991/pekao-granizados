@@ -2,7 +2,7 @@ import React from "react";
 import Layout from "@/components/Layout";
 import { FlaskConical } from "lucide-react";
 import { motion } from "framer-motion";
-import { usePreparation } from "@/hooks/usePreparation";
+import { usePreparation, type PreparationLog } from "@/hooks/usePreparation";
 import { useAuth } from "@/context/AuthContext";
 import { canAddStock } from "@/lib/permissions";
 import PreparationForm from "@/components/preparation/PreparationForm";
@@ -61,7 +61,7 @@ export default function Preparation() {
                 <PreparationLogList 
                     logs={logs}
                     loading={loading}
-                    onDelete={handleDeleteLog}
+                    onDelete={(log: PreparationLog) => handleDeleteLog({ ...log })}
                     canDelete={canAdd}
                 />
             </div>

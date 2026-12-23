@@ -180,13 +180,13 @@ export function useReports(storeId: string | null) {
       calculateSummary(data);
 
       if (groupBy !== "none" && reportType === "sales") {
-        const groupedMap: Record<string, Record<string, unknown>> = {};
+        const groupedMap: Record<string, Record<string, unknown> & { Total: number }> = {};
         const dateDisplay = format(dateRange.from, 'dd/MM/yyyy') === format(dateRange.to, 'dd/MM/yyyy')
           ? format(dateRange.from, 'dd/MM/yyyy')
           : `${format(dateRange.from, 'dd/MM/yyyy')} - ${format(dateRange.to, 'dd/MM/yyyy')}`;
 
         data.forEach(item => {
-          const key = groupBy === "payment" ? item.Metodo_Pago : item.Empleado;
+          const key = (groupBy === "payment" ? item.Metodo_Pago : item.Empleado) as string;
           if (!groupedMap[key]) {
             groupedMap[key] = { 
               Metodo_Pago: groupBy === "payment" ? key : 'VARIOS', 
@@ -197,7 +197,7 @@ export function useReports(storeId: string | null) {
               Cliente: 'MÚLTIPLES' 
             };
           }
-          groupedMap[key].Total += item.Total;
+          groupedMap[key].Total += item.Total as number;
         });
         data = Object.values(groupedMap);
       }

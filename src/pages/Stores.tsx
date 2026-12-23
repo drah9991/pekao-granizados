@@ -3,30 +3,32 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Globe, Activity, DollarSign, LayoutGrid } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useAdministration } from "@/hooks/useAdministration";
-import StoreCard from "@/components/stores/StoreCard";
+import StoreCard, { type StoreRecord } from "@/components/stores/StoreCard";
 import StoreFormDialog from "@/components/stores/StoreFormDialog";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
 };
 
 export default function Stores() {
-  const { stores, loading, isProcessing, refreshStores } = useAdministration();
+  const { stores: rawStores, loading, isProcessing, refreshStores } = useAdministration();
+  // useAdministration expone Record<string, unknown>[]: se tipa localmente con la forma real de la fila
+  const stores = rawStores as StoreRecord[];
   const { storeId, switchStore, userRole: currentUserRole } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [storeDialogIsOpen, setStoreDialogIsOpen] = useState(false);
-  const [editingStore, setEditingStore] = useState<Record<string, unknown> | null>(null);
+  const [editingStore, setEditingStore] = useState<StoreRecord | null>(null);
   const [switchingStoreId, setSwitchingStoreId] = useState<string | null>(null);
 
   const filteredStores = stores.filter(s =>
@@ -35,7 +37,7 @@ export default function Stores() {
   );
 
   const canManageStores = currentUserRole === "admin" || currentUserRole === "manager";
-  const canSwitchAnyStore = currentUserRole === "admin" || currentUserRole === "manager" || currentUserRole === "owner";
+  const canSwitchAnyStore = canManageStores;
 
   const handleSwitchStore = async (newStoreId: string) => {
     setSwitchingStoreId(newStoreId);

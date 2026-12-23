@@ -13,20 +13,38 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useConfigStore } from "@/store/useConfigStore";
 import { useAuth } from "@/context/AuthContext";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import type { RoleRow } from "@/integrations/supabase/types-extensions";
 
-interface Permission {
+// La tabla 'roles' existe en la BD pero falta en los tipos generados
+type DatabaseWithRoles = Omit<Database, "public"> & {
+  public: Omit<Database["public"], "Tables"> & {
+    Tables: Database["public"]["Tables"] & {
+      roles: {
+        Row: RoleRow;
+        Insert: Partial<RoleRow> & { name: string };
+        Update: Partial<RoleRow>;
+        Relationships: [];
+      };
+    };
+  };
+};
+const rolesClient = supabase as unknown as SupabaseClient<DatabaseWithRoles>;
+
+type Permission = {
   id: string;
   role: string;
   resource: string;
   action: string;
-}
+};
 
-interface RoleConfig {
+type RoleConfig = {
   id: string;
   name: string;
   description: string;
   is_system: boolean;
-}
+};
 
 const resources = [
   { key: "sales", label: "Arquitectura de Ventas", icon: Zap },
@@ -46,7 +64,10 @@ const actions = [
 
 export default function RolesSettings() {
   const { storeId } = useAuth();
-  const { roles, rolePermissions: permissions, fetchConfig, loading: isLoading } = useConfigStore();
+  const { roles: storeRoles, rolePermissions: storePermissions, fetchConfig, loading: isLoading } = useConfigStore();
+  // El store tipa roles/permisos como Record<string, unknown>[]
+  const roles = storeRoles as RoleConfig[];
+  const permissions = storePermissions as Permission[];
   
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newRoleName, setNewRoleName] = useState("");
@@ -68,7 +89,7 @@ export default function RolesSettings() {
 
     setIsSubmitting(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await rolesClient
         .from('roles')
         .insert([{
           name: formattedName,
@@ -104,7 +125,7 @@ export default function RolesSettings() {
     }
     
     try {
-      const { error } = await supabase
+      const { error } = await rolesClient
         .from('roles')
         .delete()
         .eq('id', roleObj.id);

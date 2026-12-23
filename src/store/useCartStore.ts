@@ -174,7 +174,7 @@ export const useCartStore = create<CartStoreState>()(
           state.pricingRules as unknown as PricingRuleRow[]
         );
 
-        const trackMixture = typeCfg?.track_mixture_inventory || product.type === 'granizado' || product.category === 'Granizado';
+        const trackMixture = Boolean(typeCfg?.track_mixture_inventory) || product.type === 'granizado' || product.category === 'Granizado';
 
         const isConfigurable = product.type !== 'sachet' && product.type !== 'sweet';
         const customizationId = (customized || isConfigurable) ? `${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}` : product.id;

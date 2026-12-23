@@ -11,10 +11,6 @@ export interface OrderWithDetails extends Order {
     email?: string | null;
     phone?: string | null;
   } | null;
-  order_type?: 'pickup' | 'delivery';
-  delivery_fee?: number;
-  delivery_address?: string | null;
-  delivery_phone?: string | null;
   items?: OrderItem[];
 }
 

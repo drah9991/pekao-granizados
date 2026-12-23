@@ -11,7 +11,8 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-interface TemplateData {
+// type (no interface) para que sea asignable a Json
+type TemplateData = {
   header: {
     show_logo: boolean;
     show_store_name: boolean;
@@ -31,7 +32,7 @@ interface TemplateData {
     show_qr_survey: boolean;
     qr_survey_url: string;
   };
-}
+};
 
 export default function ReceiptTemplateSettings() {
   const [isLoading, setIsLoading] = useState(false);

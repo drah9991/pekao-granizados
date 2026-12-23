@@ -46,12 +46,12 @@ export default function AdvancedConfigDialog({
 
     setIsApplying(true);
     try {
-      let query = supabase
+      const query = supabase
         .from("products")
         .update({});
 
       // Build target attributes depending on the selected configuration type
-      let updatePayload: Record<string, any> = {};
+      const updatePayload: Record<string, any> = {};
 
       if (configType === "tax") {
         updatePayload.tax_rate = parseFloat(taxRate) || 0;

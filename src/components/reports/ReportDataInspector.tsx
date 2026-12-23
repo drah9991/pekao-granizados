@@ -68,8 +68,8 @@ export default function ReportDataInspector({
                                         {filteredColumns.map((col) => (
                                             <TableCell key={col.dataKey} className="px-10 text-white font-black font-space-grotesk italic text-sm tracking-tight group-hover:text-indigo-400 transition-colors">
                                                 {typeof row[col.dataKey] === 'number' && (col.dataKey.toLowerCase().includes('price') || col.dataKey.toLowerCase().includes('total'))
-                                                    ? formatCOP(row[col.dataKey])
-                                                    : row[col.dataKey]}
+                                                    ? formatCOP(row[col.dataKey] as number)
+                                                    : row[col.dataKey] as React.ReactNode}
                                             </TableCell>
                                         ))}
                                     </motion.tr>

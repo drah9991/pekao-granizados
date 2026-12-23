@@ -25,7 +25,6 @@ import {
   FlaskConical,
   CreditCard,
   MonitorPlay,
-  Printer,
   Truck,
   XCircle,
   Gift,
@@ -46,7 +45,6 @@ export const navConfig: NavGroup[] = [
       { label: "Ventas", href: "/sales", icon: ReceiptText, roles: ["admin", "cashier", "owner", "manager", "store_manager"] },
       { label: "Pedidos Cancelados", href: "/sales/canceled", icon: XCircle, roles: ["admin", "cashier", "owner", "manager", "store_manager"] },
       { label: "Preparación", href: "/preparation", icon: FlaskConical, roles: ["admin", "cashier", "owner", "manager", "store_manager"] },
-      { label: "Copiado", href: "/print-center", icon: Printer, roles: ["admin", "cashier", "owner", "manager", "store_manager"] },
       { label: "Facturas", href: "/invoices", icon: FileText, roles: ["admin", "cashier", "owner", "manager", "store_manager"] },
     ]
   },

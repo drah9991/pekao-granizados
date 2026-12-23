@@ -6,11 +6,13 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Droplets, History, Plus, AlertCircle, Info, TrendingUp, User, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import MixReloadDialog from "./MixReloadDialog";
 
 interface InventoryItem {
+  id: string;
   name: string;
   unit: string;
   stock: number;
@@ -63,8 +65,8 @@ export default function MixManagement({ storeId }: { storeId: string }) {
 
   const fetchHistory = async () => {
     try {
-      const { data, error } = await supabase
-        .from("mix_preparations")
+      // "mix_preparations" no está en los tipos generados
+      const { data, error } = await typedFrom.mix_preparations()
         .select("*")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })

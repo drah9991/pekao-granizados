@@ -17,14 +17,26 @@ import {
   Calendar,
   RotateCcw
 } from "lucide-react";
-import type { OfflineOrder } from "@/lib/OfflineService";
-import type { FailedSyncOrder } from "@/store/useSyncStore";
+import type { FailedSyncOrder, SyncOrder } from "@/store/useSyncStore";
 import { cn } from "@/lib/utils";
+
+// Forma esperada del payload de venta encolado (solo los campos que se muestran)
+type PendingItemView = {
+  name: string;
+  quantity: number;
+  price: number;
+};
+
+type PendingPayloadView = {
+  items?: PendingItemView[];
+  payment?: { method?: string };
+  total: number;
+};
 
 interface SyncDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  pendingOrders: OfflineOrder[];
+  pendingOrders: SyncOrder[];
   failedOrders: FailedSyncOrder[];
   onRetryFailed: (id: string) => void;
   isOnline: boolean;
@@ -169,7 +181,7 @@ export default function SyncDrawer({
               <ScrollArea className="flex-1 px-6 py-4">
                 <div className="space-y-4 pb-8">
                   {pendingOrders.map((order, idx) => {
-                    const payload = order.payload;
+                    const payload = order.payload as PendingPayloadView;
                     const items = payload.items || [];
                     const paymentMethod = payload.payment?.method || "efectivo";
 
@@ -196,7 +208,7 @@ export default function SyncDrawer({
 
                         {/* Order Items */}
                         <div className="space-y-1.5 mb-3.5">
-                          {items.map((item: Record<string, unknown>, itemIdx: number) => (
+                          {items.map((item: PendingItemView, itemIdx: number) => (
                             <div key={itemIdx} className="flex justify-between items-start text-xs font-dm-sans">
                               <span className="text-muted-foreground/80 font-medium leading-tight text-wrap max-w-[70%]">
                                 <span className="text-foreground/90 font-bold mr-1.5">{item.quantity}x</span>

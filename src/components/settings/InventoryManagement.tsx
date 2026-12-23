@@ -13,12 +13,19 @@ import { Search, SlidersHorizontal, Beaker, Box, AlertTriangle, ArrowUpRight, Ar
 import Layout from "@/components/Layout";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatCOP } from "@/lib/currency";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+
+// Columnas existentes en la BD pero ausentes en los tipos generados
+type InventoryItemRow = Tables<'inventory_items'> & {
+    sku?: string | null;
+    cost_per_unit?: number | null;
+};
 
 export const InventoryManagement = () => {
     const { storeId } = useAuth();
     const queryClient = useQueryClient();
     const [isOpen, setIsOpen] = useState(false);
-    const [editingItem, setEditingItem] = useState<Record<string, unknown> | null>(null);
+    const [editingItem, setEditingItem] = useState<InventoryItemRow | null>(null);
 
     // Form State
     const [name, setName] = useState("");
@@ -41,14 +48,14 @@ export const InventoryManagement = () => {
                 .order('name');
 
             if (error) throw error;
-            return data;
+            return data as InventoryItemRow[];
         },
         enabled: !!storeId,
         staleTime: 30_000, // 30s — panel admin
     });
 
     const saveMutation = useMutation({
-        mutationFn: async (item: Record<string, unknown>) => {
+        mutationFn: async (item: Omit<TablesInsert<'inventory_items'>, 'store_id'>) => {
             if (editingItem) {
                 const { error } = await supabase
                     .from('inventory_items')
@@ -87,7 +94,7 @@ export const InventoryManagement = () => {
         }
     });
 
-    const handleOpenEdit = (item: Record<string, unknown>) => {
+    const handleOpenEdit = (item: InventoryItemRow) => {
         setEditingItem(item);
         setName(item.name);
         setSku(item.sku || "");
@@ -119,7 +126,7 @@ export const InventoryManagement = () => {
         saveMutation.mutate({
             name,
             sku: sku || null,
-            // @ts-expect-error - The real column in the DB is 'unit' not 'unit_of_measure'
+            // La columna real en la BD es 'unit', no 'unit_of_measure'
             unit: unitOfMeasure,
             stock,
             min_stock: minStock,

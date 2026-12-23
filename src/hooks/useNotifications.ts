@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { typedFrom, type NotificationRow, type NotificationType, type NotificationPriority } from "@/integrations/supabase/types-extensions";
+import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
@@ -15,7 +16,7 @@ export const useNotifications = () => {
     useEffect(() => {
         if (storeId) {
             fetchNotifications();
-            subscribeToNotifications();
+            return subscribeToNotifications();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [storeId]);
@@ -113,7 +114,7 @@ export const createNotification = async (notification: {
     message: string;
     type: NotificationType;
     priority: NotificationPriority;
-    metadata?: Record<string, unknown>;
+    metadata?: Json;
 }) => {
     const { error } = await typedFrom.notifications()
         .insert([{
