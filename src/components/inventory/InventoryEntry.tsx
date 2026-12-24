@@ -123,7 +123,7 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       if (!user) throw new Error("No hay sesión activa");
       
       // Explicit role check to warn user before DB fails
-      const allowedRoles = ['admin', 'manager', 'owner', 'store_manager'];
+      const allowedRoles = ['admin', 'manager'];
       if (userRole && !allowedRoles.includes(userRole as string)) {
         toast.error("Tu rol actual no tiene permisos para modificar inventario.");
         setIsProcessing(false);
