@@ -96,11 +96,21 @@ export function useInvoices() {
     setIsSubmitting(true);
     try {
       const selectedOrder = availableOrders.find(o => o.id === selectedOrderId);
-      const { error } = await supabase.from('invoices').insert({
+      const issuedAt = new Date().toISOString();
+      const total = Number(selectedOrder?.total) || 0;
+      let { error } = await supabase.from('invoices').insert({
         order_id: selectedOrderId,
-        issued_at: new Date().toISOString(),
-        total: Number(selectedOrder?.total) || 0
+        issued_at: issuedAt,
+        total
       });
+      // Producción aún usa las columnas antiguas; PGRST204 = columna inexistente.
+      if (error?.code === 'PGRST204') {
+        ({ error } = await supabase.from('invoices').insert({
+          order_id: selectedOrderId,
+          issue_date: issuedAt,
+          total_amount: total
+        } as never));
+      }
       if (error) throw error;
       toast.success("Factura generada");
       setIsModalOpen(false);
