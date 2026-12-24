@@ -1,8 +1,32 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
+
+/**
+ * Abre la conexión TLS con Supabase mientras se descarga el JS (auth es la primera petición).
+ * Se inyecta aquí y no con %VITE_SUPABASE_URL% en index.html: sin esa variable (CI, build local
+ * sin .env) el marcador quedaba literal y decodeURI rompía el build con "URI malformed".
+ */
+function supabasePreconnect(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: "pekao-supabase-preconnect",
+    transformIndexHtml() {
+      if (!supabaseUrl) return [];
+      let origin: string;
+      try {
+        origin = new URL(supabaseUrl).origin;
+      } catch {
+        return [];
+      }
+      return [
+        { tag: "link", attrs: { rel: "preconnect", href: origin, crossorigin: "" }, injectTo: "head" },
+        { tag: "link", attrs: { rel: "dns-prefetch", href: origin }, injectTo: "head" },
+      ];
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => ({
   server: {
@@ -16,6 +40,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    supabasePreconnect(loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_URL),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
