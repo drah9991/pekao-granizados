@@ -25,6 +25,8 @@ Línea base (2026-12-22, rama staging):
 
 ## Fase 2 — Datos y red
 - [ ] 2.1 Reemplazar `select('*')` por columnas explícitas en hooks de alto tráfico (POS, dashboard, ventas).
+      Revisado 2026-12-24: poca ganancia y riesgo para la caché offline; se pospone. En su lugar, el
+      catálogo del POS pide productos, categorías y tamaños en paralelo.
 - [ ] 2.2 Defaults de React Query (staleTime/gcTime) centralizados; quitar polling donde ya hay realtime.
 - [ ] 2.3 Índices faltantes en columnas de RLS / filtros (migración + EXPLAIN).
 
@@ -47,7 +49,7 @@ Línea base (2026-12-22, rama staging):
       staging: `adjust_inventory_item_stock` (usePreparation, sin CREATE en el repo) e
       `initialize_store_tanks` (useTankStatus, en 20260522000100). Resueltos ya: `types.ts` y `typedFrom`
       de la lista de pendientes de arriba. Pendiente: "Embajadores" es `owner` en navConfig (rol inexistente).
-- [ ] 3.2 Añadir `tsc --noEmit` al CI y a `npm run lint`.
+- [x] 3.2 `tsc` en 0 y bloqueante en CI (2026-12-24).
 - [ ] 3.3 Activar `strictNullChecks` por fases; eliminar `any` por módulo.
 - [x] 3.4 prefer-const (todos), bug `Number(x) ?? 0` en useCategoryManager, deps seguras en Layout,
       ProductFormDialog y usePrintCenter. Pendientes: deps de Loyalty y CashReconciliations (riesgo de bucle).
@@ -61,7 +63,7 @@ Línea base (2026-12-22, rama staging):
 
 ## Fase 5 — Tests y fiabilidad
 - [~] 5.1 `usePOS` cubierto (venta online, caída de red, rechazo, sync). Bug arreglado: una venta
-      rechazada dejaba el stock optimista descontado. Faltan OfflineService y `src/sw.ts`;
+      rechazada dejaba el stock optimista descontado. `src/sw.ts` cubierto (2026-12-24). Falta OfflineService;
       `sync-adversarial.test.ts` prueba una copia de la lógica, no el hook.
 - [ ] 5.3 Las migraciones no reconstruyen la base desde cero (`supabase db start` falla:
       `cash_turns` fechada antes que `stores`; `products.store_id` no existe al crear `recipes`;

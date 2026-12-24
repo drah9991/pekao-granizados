@@ -33,7 +33,9 @@ const EMPTY: GridData = { products: [], sizes: [], types: [] };
 
 async function fetchGrid(storeId: string): Promise<GridData> {
   try {
-    const { data, error } = await supabase
+    // Las tres consultas son independientes: en paralelo, el POS espera solo a la más lenta.
+    const [{ data, error }, { data: categoriesData }, { data: sizesData }] = await Promise.all([
+      supabase
       .from("products")
       .select(`
         *,
@@ -50,16 +52,17 @@ async function fetchGrid(storeId: string): Promise<GridData> {
       `)
       .eq("active", true)
       .eq("store_id", storeId)
-      .order("name", { ascending: true });
-
-    if (error) throw error;
-
-    const { data: categoriesData } = await supabase
+      .order("name", { ascending: true }),
+      supabase
       .from("categories")
       .select("*")
       .eq("is_active", true)
       .or(`store_id.eq.${storeId},store_id.is.null`)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true }),
+      supabase.from("sizes").select("name, multiplier, id").eq("store_id", storeId),
+    ]);
+
+    if (error) throw error;
 
     const types: CategoryRow[] = (categoriesData || []).map((cat) => ({
       code: cat.id,
@@ -74,7 +77,6 @@ async function fetchGrid(storeId: string): Promise<GridData> {
     const typesForStock = types as unknown as Record<string, unknown>[];
     const products = (data || []).map((p: Record<string, unknown>) => mapProductStock(p, typesForStock)) as PosProduct[];
 
-    const { data: sizesData } = await supabase.from("sizes").select("name, multiplier, id").eq("store_id", storeId);
     await offlineService.saveProducts(products as unknown as Record<string, unknown>[]);
     return { products, sizes: sizesData || [], types };
   } catch (error: unknown) {

@@ -1785,6 +1785,7 @@ export type Database = {
         Args: { p_amount: number; p_item_id: string; p_store_id: string }
         Returns: undefined
       }
+      initialize_store_tanks: { Args: { p_store_id: string }; Returns: number }
       is_account_locked: { Args: { user_email: string }; Returns: boolean }
       process_sale: { Args: { sale_data: Json }; Returns: string }
       process_sale_lock_idempotency_key: {
