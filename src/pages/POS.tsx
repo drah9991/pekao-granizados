@@ -40,6 +40,7 @@ export default function POS() {
   } = usePOSPage();
 
   const handleClearCart = useCallback(() => {
+    if (!window.confirm("¿Estás seguro de que deseas limpiar todo el carrito?")) return;
     resetCart();
     toast("Carrito vaciado");
   }, [resetCart]);
