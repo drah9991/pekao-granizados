@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { OrderWithDetails, OrderStatus, OrderItem } from "@/types/sales";
@@ -57,23 +58,25 @@ export function useSales() {
     setLoading(true);
     try {
       // 1. Fetch Aggregates for Stats (Lightweight)
-      let aggQuery = supabase
-        .from("orders")
-        .select("total, status", { count: "exact" })
-        .eq('store_id', storeId);
+      const aggPage = (rowFrom: number, rowTo: number) => {
+        let aggQuery = supabase
+          .from("orders")
+          .select("total, status")
+          .eq('store_id', storeId);
 
-      if (dateRange?.from) {
-        aggQuery = aggQuery.gte('created_at', startOfDay(dateRange.from).toISOString());
-        if (dateRange.to) {
-          aggQuery = aggQuery.lte('created_at', endOfDay(dateRange.to).toISOString());
-        } else {
-          aggQuery = aggQuery.lte('created_at', endOfDay(dateRange.from).toISOString());
+        if (dateRange?.from) {
+          aggQuery = aggQuery
+            .gte('created_at', startOfDay(dateRange.from).toISOString())
+            .lte('created_at', endOfDay(dateRange.to ?? dateRange.from).toISOString());
         }
-      }
+
+        return aggQuery.order('created_at').order('id').range(rowFrom, rowTo);
+      };
 
       // Local search filtering for aggregates if search query exists
       // Note: Full text search across relations is complex in PostgREST, so we fetch lightweight rows and filter locally if needed.
-      const { data: aggData, count } = await aggQuery;
+      const { data: aggData, error: aggError } = await fetchAllRows(aggPage);
+      if (aggError) throw aggError;
       
       let filteredAggs = aggData || [];
       

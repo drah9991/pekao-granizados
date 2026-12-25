@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 import { format, startOfMonth, endOfMonth, startOfDay, endOfDay } from "date-fns";
 import { toast } from "sonner";
 import { reportService, type ReportConfig } from "@/lib/ReportService";
@@ -63,7 +64,7 @@ export function useReports(storeId: string | null) {
 
   const fetchSalesData = async () => {
     if (!storeId) return [];
-    const { data, error } = await supabase
+    const { data, error } = await fetchAllRows((from, to) => supabase
       .from('orders')
       .select(`
         id,
@@ -79,11 +80,14 @@ export function useReports(storeId: string | null) {
       // El calendario devuelve "hasta" a las 00:00: sin endOfDay se perdía el último día.
       .gte('created_at', startOfDay(dateRange.from).toISOString())
       .lte('created_at', endOfDay(dateRange.to).toISOString())
-      .order('created_at', { ascending: false });
+      .order('created_at')
+      .order('id')
+      .range(from, to));
 
     if (error) throw error;
-    
-    return data.map(order => ({
+
+    // Se lee en orden ascendente (paginación estable) y se muestra lo más reciente primero.
+    return data!.reverse().map(order => ({
       ID: order.id.slice(0, 8),
       Fecha: format(new Date(order.created_at!), 'dd/MM/yyyy HH:mm'),
       Cliente: order.customers?.name || 'GENÉRICO',
@@ -97,15 +101,17 @@ export function useReports(storeId: string | null) {
 
   const fetchInventoryData = async () => {
     if (!storeId) return [];
-    const { data, error } = await supabase
+    const { data, error } = await fetchAllRows((from, to) => supabase
       .from('inventory_items')
       .select('*')
       .eq('store_id', storeId)
-      .order('name');
+      .order('name')
+      .order('id')
+      .range(from, to));
 
     if (error) throw error;
 
-    return data.map(item => ({
+    return data!.map(item => ({
       Nombre: item.name.toUpperCase(),
       SKU: item.sku || '-',
       Unidad: ((item as Record<string, unknown>).unit as string) || ((item as Record<string, unknown>).unit_of_measure as string) || '',
@@ -117,7 +123,7 @@ export function useReports(storeId: string | null) {
 
   const fetchMovementsData = async () => {
     if (!storeId) return [];
-    const { data, error } = await supabase
+    const { data, error } = await fetchAllRows((from, to) => supabase
       .from('movements')
       .select(`
         created_at,
@@ -130,11 +136,13 @@ export function useReports(storeId: string | null) {
       .eq('store_id', storeId)
       .gte('created_at', startOfDay(dateRange.from).toISOString())
       .lte('created_at', endOfDay(dateRange.to).toISOString())
-      .order('created_at', { ascending: false });
+      .order('created_at')
+      .order('id')
+      .range(from, to));
 
     if (error) throw error;
 
-    return data.map(mov => ({
+    return data!.reverse().map(mov => ({
       Fecha: format(new Date(mov.created_at!), 'dd/MM/yyyy HH:mm'),
       Producto: (mov.products?.name || 'N/A').toUpperCase(),
       Tipo: mov.type === 'entry' ? 'ENTRADA' : 'SALIDA',
@@ -185,7 +193,8 @@ export function useReports(storeId: string | null) {
           ? format(dateRange.from, 'dd/MM/yyyy')
           : `${format(dateRange.from, 'dd/MM/yyyy')} - ${format(dateRange.to, 'dd/MM/yyyy')}`;
 
-        data.forEach(item => {
+        // Las filas agrupadas son totales de venta: solo las completadas suman.
+        data.filter(item => item.Estado === "completed").forEach(item => {
           const key = (groupBy === "payment" ? item.Metodo_Pago : item.Empleado) as string;
           if (!groupedMap[key]) {
             groupedMap[key] = { 

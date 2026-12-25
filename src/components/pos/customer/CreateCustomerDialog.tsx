@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
@@ -16,24 +17,35 @@ interface CreateCustomerDialogProps {
   onCreated: (customer: Customer) => void;
 }
 
-const EMPTY_FORM: NewCustomerInput = { name: "", documentId: "", phone: "", email: "" };
+const EMPTY_FORM: NewCustomerInput = { name: "", documentId: "", phone: "", email: "", consentHabeasData: false };
 
 export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: CreateCustomerDialogProps) {
   const { storeId } = useAuth();
   const [form, setForm] = useState<NewCustomerInput>(EMPTY_FORM);
   const [isNameMissing, setIsNameMissing] = useState(false);
+  const [isConsentMissing, setIsConsentMissing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
-  const setField = (field: keyof NewCustomerInput) => (value: string) => {
+  const setField = (field: Exclude<keyof NewCustomerInput, "consentHabeasData">) => (value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
     if (field === "name") setIsNameMissing(false);
   };
 
+  const setConsent = (consentHabeasData: boolean) => {
+    setForm((current) => ({ ...current, consentHabeasData }));
+    setIsConsentMissing(false);
+  };
+
+  // La autorización es de cada cliente: no se conserva marcada al cerrar.
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setConsent(false);
+    onOpenChange(nextOpen);
+  };
+
   const handleSave = async () => {
-    if (!form.name.trim()) {
-      setIsNameMissing(true);
-      return;
-    }
+    setIsNameMissing(!form.name.trim());
+    setIsConsentMissing(!form.consentHabeasData);
+    if (!form.name.trim() || !form.consentHabeasData) return;
     setIsCreating(true);
     try {
       const customer = await createCustomer(form, storeId);
@@ -50,20 +62,20 @@ export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: Create
   };
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} width={448} purpose="form">
+    <Dialog isOpen={isOpen} onOpenChange={handleOpenChange} width={448} purpose="form">
       {/* Layout: en pantallas bajas los campos se desplazan y los botones quedan visibles. */}
       <Layout
         header={
           <DialogHeader
             title="Nuevo Cliente Rápido"
             subtitle="Registra un cliente nuevo directamente desde la caja."
-            onOpenChange={onOpenChange}
+            onOpenChange={handleOpenChange}
           />
         }
         footer={
           <LayoutFooter hasDivider>
             <HStack justify="end" gap={2}>
-              <Button label="Cancelar" variant="secondary" isDisabled={isCreating} onClick={() => onOpenChange(false)} />
+              <Button label="Cancelar" variant="secondary" isDisabled={isCreating} onClick={() => handleOpenChange(false)} />
               <Button
                 label={isCreating ? "Guardando..." : "Guardar y Seleccionar"}
                 variant="primary"
@@ -106,6 +118,14 @@ export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: Create
                 value={form.email}
                 onChange={setField("email")}
                 placeholder="Ej: cliente@ejemplo.com"
+              />
+              <CheckboxInput
+                label="El cliente autoriza el tratamiento de sus datos personales"
+                description="Ley 1581 de 2012 (Habeas Data)."
+                isRequired
+                value={form.consentHabeasData}
+                onChange={setConsent}
+                status={isConsentMissing ? { type: "error", message: "La autorización es obligatoria" } : undefined}
               />
             </VStack>
           </LayoutContent>

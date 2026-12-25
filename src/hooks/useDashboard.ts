@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 import type { Json } from "@/integrations/supabase/types";
 import { getDashboardRanges, transformDashboardData } from "@/utils/dashboardUtils";
 import { DashboardConfig, defaultDashboardConfig } from "@/components/dashboard/DashboardCustomizer";
@@ -96,16 +97,16 @@ export function useDashboard(storeId: string | null) {
         : null;
 
       const [currentRes, comparisonRes, inventoryRes, sizesRes, expensesRes] = await Promise.all([
-        supabase.from("orders").select("id, total, subtotal, tip_amount, delivery_fee, status, created_at, payment, order_items(qty, name, price)").eq("store_id", storeId).gte("created_at", ranges.current.start).lte("created_at", ranges.current.end).order("created_at", { ascending: false }),
-        supabase.from("orders").select("total, status").eq("store_id", storeId).gte("created_at", ranges.comparison.start).lte("created_at", ranges.comparison.end),
-        supabase.from("inventory_items").select("name, stock, min_stock, is_mixture").eq("store_id", storeId),
+        fetchAllRows((from, to) => supabase.from("orders").select("id, total, subtotal, tip_amount, delivery_fee, status, created_at, payment, order_items(qty, name, price)").eq("store_id", storeId).gte("created_at", ranges.current.start).lte("created_at", ranges.current.end).order("created_at").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("orders").select("total, status").eq("store_id", storeId).gte("created_at", ranges.comparison.start).lte("created_at", ranges.comparison.end).order("created_at").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("inventory_items").select("name, stock, min_stock, is_mixture").eq("store_id", storeId).order("id").range(from, to)),
         supabase.from("sizes").select("name, multiplier").eq("store_id", storeId),
-        supabase.from("expenses").select("amount, expense_date").eq("store_id", storeId).gte("expense_date", ranges.current.start).lte("expense_date", ranges.current.end)
+        fetchAllRows((from, to) => supabase.from("expenses").select("amount, expense_date").eq("store_id", storeId).gte("expense_date", ranges.current.start).lte("expense_date", ranges.current.end).order("expense_date").order("id").range(from, to))
       ]);
 
       if (currentRes.error) {
         if (currentRes.error.message?.includes("delivery_fee")) {
-          const fallback = await supabase.from("orders").select("id, total, subtotal, tip_amount, status, created_at, payment, order_items(qty, name, price)").eq("store_id", storeId).gte("created_at", ranges.current.start).lte("created_at", ranges.current.end);
+          const fallback = await fetchAllRows((from, to) => supabase.from("orders").select("id, total, subtotal, tip_amount, status, created_at, payment, order_items(qty, name, price)").eq("store_id", storeId).gte("created_at", ranges.current.start).lte("created_at", ranges.current.end).order("created_at").order("id").range(from, to));
           if (fallback.error) throw fallback.error;
           currentRes.data = fallback.data as typeof currentRes.data;
         } else {
@@ -114,7 +115,8 @@ export function useDashboard(storeId: string | null) {
       }
 
       return {
-        orders: currentRes.data || [],
+        // Se leen en orden ascendente (paginación estable); "recientes" necesita lo último primero.
+        orders: [...(currentRes.data || [])].reverse(),
         comparisonOrders: comparisonRes.data || [],
         inventory: inventoryRes.data || [],
         sizes: sizesRes.data || [],

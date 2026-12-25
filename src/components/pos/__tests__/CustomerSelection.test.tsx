@@ -91,11 +91,12 @@ describe("CustomerSelection", { timeout: 15_000 }, () => {
     await user.type(await screen.findByLabelText(/nombre completo/i, { selector: "input" }), "  Ana Gómez ");
     await user.type(screen.getByLabelText(/número de documento/i, { selector: "input" }), "52000000");
     await user.type(screen.getByLabelText(/teléfono \/ whatsapp/i, { selector: "input" }), "3110000000");
+    await user.click(screen.getByRole("checkbox", { name: /autoriza el tratamiento/i }));
     await user.click(screen.getByRole("button", { name: /guardar y seleccionar/i }));
 
     await waitFor(() => expect(onCustomerSelected).toHaveBeenCalledWith(CREATED));
     expect(insert).toHaveBeenCalledWith([
-      { name: "Ana Gómez", phone: "3110000000", email: null, document_id: "52000000" },
+      { name: "Ana Gómez", phone: "3110000000", email: null, document_id: "52000000", consent_habeas_data: true },
     ]);
   });
 
