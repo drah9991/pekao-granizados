@@ -11,20 +11,6 @@ type Product = Tables<'products'>;
 type ProductType = Enums<'product_type'>;
 type SkuAcronym = Tables<'sku_acronyms'>;
 
-interface ProductRecord extends Product {
-  categories?: { id: string; name: string; color_theme?: string; emoji_icon?: string } | null;
-  store_stock?: Array<{ qty: number; min_qty: number }>;
-  recipes?: Array<{
-    inventory_item_id: string;
-    quantity: number;
-    inventory_items?: {
-      id: string;
-      stock: number;
-      is_mixture: boolean;
-    };
-  }>;
-}
-
 interface StockInfo {
   store_name: string;
   qty: number;
@@ -99,7 +85,7 @@ export function useProducts() {
       // Fetch types config to determine stock tracking
       const { data: typesData } = await supabase.from("product_types_config").select("*").eq('active', true);
 
-      const mapped = ((data || []) as ProductRecord[]).map((p: ProductRecord) => {
+      const mapped = (data || []).map((p) => {
         const mappedStock = mapProductStock(p, typesData || []);
         const relCategoryName = p.categories?.name || p.category || "General";
         return {
@@ -110,7 +96,7 @@ export function useProducts() {
       });
       
       // Sort starred/featured products first, maintaining name alphabetical order
-      return mapped.sort((a: Record<string, unknown>, b: Record<string, unknown>) => {
+      return mapped.sort((a, b) => {
         const aStarred = a.is_starred ? 1 : 0;
         const bStarred = b.is_starred ? 1 : 0;
         if (aStarred !== bStarred) {
@@ -200,7 +186,7 @@ export function useProducts() {
     }
 
     try {
-      const productData: Record<string, unknown> = {
+      const productData: TablesInsert<'products'> = {
         name: formData.name.trim().toUpperCase(),
         sku: formData.sku?.trim() || null,
         description: formData.description?.trim() || null,
@@ -302,10 +288,10 @@ export function useProducts() {
       const text = await importFile.text();
       const results = importFromCsv<Record<string, string>>(text);
       const productsToInsert = results.map((row: Record<string, string>) => ({
-        name: (row.name || "N/A").toUpperCase(),
+        name: String(row.name || "N/A").toUpperCase(),
         sku: row.sku || null,
         price: parseFloat(row.price) || 0,
-        type: row.type || 'granizado',
+        type: (row.type || 'granizado') as ProductType,
         store_id: storeId
       }));
       const { error } = await supabase.from("products").insert(productsToInsert);
@@ -324,7 +310,7 @@ export function useProducts() {
 
   const handleExportProducts = () => {
     const csvContent = exportToCsv(products.map(p => ({ name: p.name, sku: p.sku, price: p.price })));
-    downloadFile(csvContent, `productos_${new Date().toISOString()}.csv`, 'text/csv');
+    downloadFile(`productos_${new Date().toISOString().slice(0, 10)}.csv`, csvContent, 'text/csv');
   };
 
   const filteredProducts = products.filter((product) => {

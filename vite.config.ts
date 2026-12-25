@@ -1,9 +1,32 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
+
+/**
+ * Abre la conexión TLS con Supabase mientras se descarga el JS (auth es la primera petición).
+ * Se inyecta aquí y no con %VITE_SUPABASE_URL% en index.html: sin esa variable (CI, build local
+ * sin .env) el marcador quedaba literal y decodeURI rompía el build con "URI malformed".
+ */
+function supabasePreconnect(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: "pekao-supabase-preconnect",
+    transformIndexHtml() {
+      if (!supabaseUrl) return [];
+      let origin: string;
+      try {
+        origin = new URL(supabaseUrl).origin;
+      } catch {
+        return [];
+      }
+      return [
+        { tag: "link", attrs: { rel: "preconnect", href: origin, crossorigin: "" }, injectTo: "head" },
+        { tag: "link", attrs: { rel: "dns-prefetch", href: origin }, injectTo: "head" },
+      ];
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => ({
   server: {
@@ -17,13 +40,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    nodePolyfills({
-      globals: {
-        Buffer: true,
-        global: true,
-        process: true,
-      },
-    }),
+    supabasePreconnect(loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_URL),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -71,20 +88,9 @@ export default defineConfig(({ mode }) => ({
   build: {
     chunkSizeWarningLimit: 2000,
     sourcemap: mode === 'production' ? false : true,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          // Solo librerías grandes y autocontenidas. Separar React de las librerías que lo
-          // usan (y de sus dependencias, como scheduler) crea chunks que se importan entre
-          // sí: en producción React llegaba undefined y la app no arrancaba (createContext).
-          if (id.includes('node_modules')) {
-            if (id.includes('recharts') || id.includes('d3')) return 'vendor-charts';
-            if (id.includes('framer-motion')) return 'vendor-motion';
-            if (id.includes('jspdf') || id.includes('xlsx')) return 'vendor-exports';
-          }
-        }
-      }
-    },
+    // Sin manualChunks: forzar chunks de vendor metía helpers compartidos en ellos y el
+    // entry terminaba precargando xlsx/jspdf/recharts/framer-motion (~1.4 MB) en el arranque.
+    // Rollup ya separa por import dinámico (lazy pages, ReportService).
     // Optimize deps
     minify: 'terser',
     terserOptions: {

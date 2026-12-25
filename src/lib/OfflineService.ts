@@ -47,7 +47,7 @@ class OfflineService {
   async saveOfflineOrder(order: Record<string, unknown>) {
     const db = await this.db;
     const offlineOrder: OfflineOrder = {
-      id: order.id || crypto.randomUUID(),
+      id: typeof order.id === 'string' && order.id ? order.id : crypto.randomUUID(),
       payload: order,
       timestamp: new Date().toISOString(),
       synced: false

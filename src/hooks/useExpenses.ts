@@ -28,7 +28,7 @@ export function useExpenses(storeId: string | null) {
         .order("expense_date", { ascending: false });
 
       if (error) throw error;
-      setExpenses(data || []);
+      setExpenses((data || []) as Expense[]);
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "Error desconocido";
       console.error("Error fetching expenses:", error);
@@ -76,7 +76,7 @@ export function useExpenses(storeId: string | null) {
       const isEditing = !!expenseData.id;
       const { error } = isEditing
         ? await supabase.from("expenses").update(expenseData).eq("id", expenseData.id)
-        : await supabase.from("expenses").insert([{ ...expenseData, store_id: storeId }]);
+        : await supabase.from("expenses").insert([{ ...expenseData, amount: expenseData.amount, category: expenseData.category, store_id: storeId }]);
 
       if (error) throw error;
       

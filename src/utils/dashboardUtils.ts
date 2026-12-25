@@ -68,7 +68,7 @@ export function transformDashboardData(orders: Record<string, unknown>[], compar
   let maxSale = 0;
 
   completed.forEach(o => {
-    const date = new Date(o.created_at);
+    const date = new Date(o.created_at as string);
     const hour = date.getHours();
     const itemsInOrder = (o.order_items as Record<string, unknown>[] || []).reduce((sum: number, item: Record<string, unknown>) => sum + Number(item.qty), 0) || 0;
     
@@ -95,9 +95,9 @@ export function transformDashboardData(orders: Record<string, unknown>[], compar
     
     if (o.payment && typeof o.payment === 'object') {
       const p = o.payment as Record<string, unknown>;
-      method = p.method || p.type || 'cash';
+      method = (p.method || p.type || 'cash') as string;
       if (method === 'split' && p.details) {
-        splitInfo = p.details;
+        splitInfo = p.details as { cash: number; transfer: number };
       }
     }
     
@@ -124,9 +124,10 @@ export function transformDashboardData(orders: Record<string, unknown>[], compar
   const productMap: Record<string, { sales: number, revenue: number }> = {};
   completed.forEach(o => {
     (o.order_items as Record<string, unknown>[] || []).forEach((item: Record<string, unknown>) => {
-      if (!productMap[item.name]) productMap[item.name] = { sales: 0, revenue: 0 };
-      productMap[item.name].sales += Number(item.qty);
-      productMap[item.name].revenue += Number(item.price) * Number(item.qty);
+      const name = item.name as string;
+      if (!productMap[name]) productMap[name] = { sales: 0, revenue: 0 };
+      productMap[name].sales += Number(item.qty);
+      productMap[name].revenue += Number(item.price) * Number(item.qty);
     });
   });
 

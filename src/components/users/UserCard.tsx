@@ -3,12 +3,20 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { User, Shield, UserCog, Trash2, Mail, Phone, Store, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Tables } from "@/integrations/supabase/types";
+
+// Perfil enriquecido con su rol (types.ts aún no incluye document_id ni consent_habeas_data)
+export type UserRecord = Tables<"profiles"> & {
+  role: string | null;
+  document_id?: string | null;
+  consent_habeas_data?: boolean | null;
+};
 
 interface UserCardProps {
-  user: Record<string, unknown>;
-  stores: Record<string, unknown>[];
+  user: UserRecord;
+  stores: Pick<Tables<"stores">, "id" | "name">[];
   idx: number;
-  onEdit: (u: Record<string, unknown>) => void;
+  onEdit: (u: UserRecord) => void;
   onDelete: (id: string) => void;
   currentUserId?: string;
   canManage: boolean;

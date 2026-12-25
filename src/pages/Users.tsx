@@ -3,30 +3,36 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Filter, LayoutGrid } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useAdministration } from "@/hooks/useAdministration";
 import { useAuth } from "@/context/AuthContext";
-import UserCard from "@/components/users/UserCard";
+import UserCard, { type UserRecord } from "@/components/users/UserCard";
 import UserFormDialog from "@/components/users/UserFormDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Tables } from "@/integrations/supabase/types";
+import type { RoleRow } from "@/integrations/supabase/types-extensions";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
 };
 
 export default function Users() {
-  const { users, stores, roles, loading, isProcessing, handleSaveUser, handleDeleteUser } = useAdministration();
+  const { users: rawUsers, stores: rawStores, roles: rawRoles, loading, isProcessing, handleSaveUser, handleDeleteUser } = useAdministration();
+  // useAdministration expone Record<string, unknown>[]: se tipan localmente con la forma real de las filas
+  const users = rawUsers as UserRecord[];
+  const stores = rawStores as Tables<"stores">[];
+  const roles = rawRoles as Pick<RoleRow, "name">[];
   const { user: currentUser, userRole: currentUserRole } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRoleFilter, setSelectedRoleFilter] = useState("all");
   const [userDialogIsOpen, setUserDialogIsOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<Record<string, unknown> | null>(null);
+  const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
 
   const filteredUsers = users.filter(u => {
     const matchesSearch = !searchQuery || (u.name || "").toLowerCase().includes(searchQuery.toLowerCase());

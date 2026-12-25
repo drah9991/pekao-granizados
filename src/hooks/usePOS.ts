@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/react";
+import { captureError } from "@/lib/sentry";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { supabaseRpc } from "@/integrations/supabase/types-extensions";
@@ -11,7 +11,10 @@ import { useAlerts } from "@/hooks/useAlerts";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PaymentMethod } from "@/components/pos/PaymentDialog";
 import { calculateOptimisticTanks, calculateOptimisticProducts } from "@/lib/inventory-sync-utils";
-import type { Product, CartItem, TankStatus } from "@/lib/inventory-sync-utils";
+import type { Product, TankStatus } from "@/lib/inventory-sync-utils";
+import type { CartItem } from "@/lib/pos-types";
+
+type SaleCartItem = Omit<CartItem, "id"> & { id?: string };
 import { classifySyncError } from "@/lib/syncErrorPolicy";
 import { isJsonSerializable } from "@/lib/salePayload";
 import type { SyncOutcome } from "@/lib/syncErrorPolicy";
@@ -99,8 +102,9 @@ export function usePOS() {
 
         // La venta ya se cobró: se conserva como fallida, nunca se borra.
         useSyncStore.getState().moveToFailed(order.id, failure);
-        Sentry.captureException(new Error(`process_sale rechazó una venta offline (${failure.code})`), {
-          extra: { orderId: order.id, ...failure },
+        captureError(new Error(`process_sale rechazó una venta offline (${failure.code})`), {
+          orderId: order.id,
+          ...failure,
         });
         notifyCritical(`Venta offline rechazada por el servidor; quedó guardada para revisión: ${failure.message}`);
       }
@@ -199,15 +203,15 @@ export function usePOS() {
   };
 
   const processSale = async (
-    cart: Record<string, unknown>[],
+    cart: SaleCartItem[],
     saleTotal: number,
     saleSubtotal: number,
     saleDiscountAmount: number,
-    saleCustomer: Record<string, unknown> | null,
-    method: PaymentMethod, 
+    saleCustomer: { id?: string } | null,
+    method: PaymentMethod,
     amountReceived: number, 
     deliveryData?: {
-      type: 'pickup' | 'delivery' | 'print_center';
+      type: 'pickup' | 'delivery';
       fee: number;
       address: string;
       phone: string;
@@ -232,13 +236,13 @@ export function usePOS() {
         return null;
       }
 
-      const mappedItems = cart.flatMap((item: Record<string, unknown>) => {
-        const toppings = (item.toppings as Record<string, unknown>[]) || [];
-        const toppingsPrice = toppings.reduce((sum: number, t: Record<string, unknown>) => sum + Number(t.price), 0);
+      const mappedItems = cart.flatMap((item) => {
+        const toppings = item.toppings || [];
+        const toppingsPrice = toppings.reduce((sum, t) => sum + Number(t.price), 0);
         const baseItemPrice = Number(item.price) - toppingsPrice;
 
         const mainItem = {
-          product_id: item.productId === 'generic' || item.productId === 'generic-copy-service' ? null : (item.productId as string),
+          product_id: item.productId === 'generic' ? null : (item.productId as string),
           quantity: item.quantity as number,
           price: baseItemPrice,
           name: item.name as string,
@@ -247,7 +251,7 @@ export function usePOS() {
           base_volume: (item.baseVolume as number) || 4
         };
 
-        const toppingItems = toppings.map((topping: Record<string, unknown>) => ({
+        const toppingItems = toppings.map((topping) => ({
           product_id: topping.id as string,
           quantity: item.quantity as number,
           price: Number(topping.price),
@@ -309,7 +313,7 @@ export function usePOS() {
         const cachedGrid = queryClient.getQueryData(['products-grid', storeId]) as { products: Product[] } | undefined;
         if (cachedGrid?.products) {
           // 1. Update products-grid cache
-          const updatedProducts = calculateOptimisticProducts(cart as CartItem[], cachedGrid.products);
+          const updatedProducts = calculateOptimisticProducts(cart, cachedGrid.products);
           queryClient.setQueryData(['products-grid', storeId], {
             ...cachedGrid,
             products: updatedProducts
@@ -322,7 +326,7 @@ export function usePOS() {
           tankQueries.forEach((q) => {
             const queryKey = q.queryKey;
             queryClient.setQueryData(queryKey, (oldTanks: unknown) => {
-              return calculateOptimisticTanks(cart as CartItem[], oldTanks as TankStatus[], cachedGrid.products);
+              return calculateOptimisticTanks(cart, oldTanks as TankStatus[], cachedGrid.products);
             });
           });
         }
@@ -349,6 +353,9 @@ export function usePOS() {
         if (rpcOutcome === 'failed') {
           // Rechazo de la base con el cajero presente: se muestra el error y la venta no se registra.
           console.error("Error processing sale online:", rpcFailure);
+          // El descuento optimista ya se aplicó: se vuelve a leer el stock real.
+          queryClient.invalidateQueries({ queryKey: ['products-grid', storeId] });
+          queryClient.invalidateQueries({ queryKey: ['tank-status', storeId] });
           throw rpcFailure;
         }
 

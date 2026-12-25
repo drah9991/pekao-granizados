@@ -1,15 +1,21 @@
-import React, { Component, ReactNode } from "react";
+import React, { Component, ReactNode, Suspense, lazy } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
 import { adaptRawToV2Dashboard } from "@/adapters/dashboardAdapter";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { KpiSection } from "./KpiSection";
-import { AnalyticsCharts } from "./AnalyticsCharts";
-import { OperationsSection } from "./OperationsSection";
+import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw, AlertTriangle, Sparkles, Layers, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
+
+// recharts (~430 KB) se descarga aparte: los KPIs pintan primero y los gráficos llegan después.
+// La descarga arranca al cargar este módulo (en paralelo con la consulta), no al terminar los datos.
+const loadAnalyticsCharts = import("./AnalyticsCharts");
+const loadOperationsSection = import("./OperationsSection");
+const AnalyticsCharts = lazy(() => loadAnalyticsCharts.then((m) => ({ default: m.AnalyticsCharts })));
+const OperationsSection = lazy(() => loadOperationsSection.then((m) => ({ default: m.OperationsSection })));
 
 // Local Isolated Error Boundary Component for Non-blocking Failures
 interface ErrorBoundaryProps {
@@ -150,15 +156,15 @@ export function PekaoDashboardV2() {
         {/* Period Selector Tabs & Action Buttons */}
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
-            {[
+            {([
               { id: 'today', label: 'Hoy' },
               { id: 'week', label: '7 Días' },
               { id: 'month', label: '30 Días' },
               { id: 'year', label: 'Año' },
-            ].map((p) => (
+            ] as const).map((p) => (
               <button
                 key={p.id}
-                onClick={() => setPeriod(p.id as any)}
+                onClick={() => setPeriod(p.id)}
                 className={cn(
                   "px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all cursor-pointer",
                   period === p.id
@@ -201,12 +207,16 @@ export function PekaoDashboardV2() {
 
       {/* B. Analytical Grid */}
       <WidgetErrorBoundary fallbackTitle="Error en Gráficos Analíticos">
-        <AnalyticsCharts data={adaptedData?.charts} />
+        <Suspense fallback={<Skeleton className="h-80 w-full rounded-xl" />}>
+          <AnalyticsCharts data={adaptedData?.charts} />
+        </Suspense>
       </WidgetErrorBoundary>
 
       {/* C. Operational Summary */}
       <WidgetErrorBoundary fallbackTitle="Error en Resumen Operativo">
-        <OperationsSection data={adaptedData?.operations} />
+        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+          <OperationsSection data={adaptedData?.operations} />
+        </Suspense>
       </WidgetErrorBoundary>
 
       {/* Footer Timestamp */}

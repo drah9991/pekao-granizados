@@ -2,10 +2,14 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Tables } from "@/integrations/supabase/types";
+import { useAuth } from "@/context/AuthContext";
+import { insertCustomer } from "@/components/pos/customer/customerApi";
+import { errorMessage } from "@/lib/errorMessage";
 
 export type Customer = Tables<'customers'> & { document_id?: string; consent_habeas_data?: boolean };
 
 export function useCustomers() {
+  const { storeId } = useAuth();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -69,9 +73,7 @@ export function useCustomers() {
             if (error) throw error;
             toast.success("Perfil actualizado con éxito.");
         } else {
-            const { error } = await supabase
-                .from("customers")
-                .insert([customerData]);
+            const { error } = await insertCustomer(customerData, storeId);
 
             if (error) throw error;
             toast.success("Cliente indexado correctamente.");
@@ -80,7 +82,7 @@ export function useCustomers() {
         fetchCustomers();
         return true;
     } catch (error: unknown) {
-        const msg = error instanceof Error ? error.message : "Error desconocido";
+        const msg = errorMessage(error);
         console.error("Error saving customer:", error);
         toast.error("Error en la operación: " + msg);
         return false;

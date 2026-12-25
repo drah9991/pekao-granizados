@@ -135,7 +135,7 @@ describe("hasEnoughStock", () => {
 
   it("returns true for unit-stock tracking when stock is sufficient", () => {
     const unitProduct = makeProduct({
-      type: "other",
+      type: "sweet",
       category: "Bebidas",
       mixtureStock: undefined,
       stock: 50,
@@ -148,7 +148,7 @@ describe("hasEnoughStock", () => {
 
   it("returns false for unit-stock tracking when stock is insufficient", () => {
     const unitProduct = makeProduct({
-      type: "other",
+      type: "sweet",
       category: "Bebidas",
       mixtureStock: undefined,
       stock: 10,
@@ -161,7 +161,7 @@ describe("hasEnoughStock", () => {
 
   it("accounts for existing cart items in unit-stock mode", () => {
     const unitProduct = makeProduct({
-      type: "other",
+      type: "sweet",
       category: "Bebidas",
       mixtureStock: undefined,
       stock: 10,
@@ -569,10 +569,21 @@ describe("applyPricingRules", () => {
 // ============================================================
 
 describe("resolveSize", () => {
+  const makeSize = (id: string, name: string, multiplier: number) => ({
+    id,
+    name,
+    multiplier,
+    capacity_unit: "oz",
+    capacity_value: 4,
+    created_at: "2026-01-01T00:00:00Z",
+    is_active: true,
+    store_id: "store-1",
+    updated_at: "2026-01-01T00:00:00Z",
+  });
   const sizes = [
-    { id: "small", name: "Pequeño", multiplier: 1.0 },
-    { id: "medium", name: "Mediano", multiplier: 1.5 },
-    { id: "large", name: "Grande", multiplier: 2.0 },
+    makeSize("small", "Pequeño", 1.0),
+    makeSize("medium", "Mediano", 1.5),
+    makeSize("large", "Grande", 2.0),
   ];
 
   it("returns null when sizes array is empty", () => {
@@ -601,7 +612,7 @@ describe("resolveSize", () => {
   });
 
   it("returns the matching size from a single-element array", () => {
-    const singleSize = [{ id: "only", name: "Único", multiplier: 1.0 }];
+    const singleSize = [makeSize("only", "Único", 1.0)];
     const result = resolveSize(singleSize, "only");
     expect(result).toBeTruthy();
     expect(result!.id).toBe("only");

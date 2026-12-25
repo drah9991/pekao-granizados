@@ -5,13 +5,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserCog, Key } from "lucide-react";
+import type { Tables } from "@/integrations/supabase/types";
+import type { RoleRow } from "@/integrations/supabase/types-extensions";
+import type { UserRecord } from "@/components/users/UserCard";
 
 interface UserFormDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  editingUser: Record<string, unknown> | null;
-  stores: Record<string, unknown>[];
-  roles: Record<string, unknown>[];
+  editingUser: UserRecord | null;
+  stores: Pick<Tables<"stores">, "id" | "name">[];
+  roles: Pick<RoleRow, "name">[];
   onSave: (formData: Record<string, unknown>, editingUser: Record<string, unknown> | null) => void;
   isProcessing: boolean;
 }

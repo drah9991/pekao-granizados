@@ -7,7 +7,7 @@ export function DatabaseIndicator() {
   const { userRole } = useAuth();
 
   // Solo visible para admins
-  if (userRole !== "admin" && userRole !== "owner") {
+  if (userRole !== "admin") {
     return null;
   }
 

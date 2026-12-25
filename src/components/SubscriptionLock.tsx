@@ -43,7 +43,7 @@ export const SubscriptionLock: React.FC<{ children: React.ReactNode }> = ({ chil
         </div>
 
         <div className="flex flex-col gap-3 pt-4">
-          {(userRole === 'owner' || userRole === 'admin') && renewalUrl ? (
+          {userRole === 'admin' && renewalUrl ? (
             <Button 
               className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white" 
               size="lg"
@@ -54,7 +54,7 @@ export const SubscriptionLock: React.FC<{ children: React.ReactNode }> = ({ chil
             </Button>
           ) : (
             <p className="text-sm text-amber-600 dark:text-amber-400 font-medium pb-2">
-              {userRole === 'owner' || userRole === 'admin'
+              {userRole === 'admin'
                 ? 'Contacta al soporte de Pekao para renovar la suscripción.'
                 : 'Por favor, contacta al administrador de la tienda para renovar la suscripción.'}
             </p>

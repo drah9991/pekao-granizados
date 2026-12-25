@@ -72,7 +72,6 @@ describe('useCart - Critical Calculations', () => {
 
   it('should update quantity correctly', () => {
     const { result } = renderHook(() => useCart());
-    let cartItemId: string;
 
     act(() => {
       result.current.addToCart(
@@ -84,7 +83,7 @@ describe('useCart - Critical Calculations', () => {
       );
     });
 
-    cartItemId = result.current.cart[0].id;
+    const cartItemId = result.current.cart[0].id;
     expect(result.current.cart[0].quantity).toBe(2);
     expect(result.current.subtotal).toBe(10000);
 
@@ -99,7 +98,6 @@ describe('useCart - Critical Calculations', () => {
 
   it('should remove item correctly', () => {
     const { result } = renderHook(() => useCart());
-    let cartItemId: string;
 
     act(() => {
       result.current.addToCart(
@@ -111,7 +109,7 @@ describe('useCart - Critical Calculations', () => {
       );
     });
 
-    cartItemId = result.current.cart[0].id;
+    const cartItemId = result.current.cart[0].id;
 
     expect(result.current.cart.length).toBe(1);
 

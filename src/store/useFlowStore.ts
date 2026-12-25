@@ -1,5 +1,5 @@
 // src/store/useFlowStore.ts
-import create from 'zustand';
+import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { Node, Edge } from 'reactflow';
 

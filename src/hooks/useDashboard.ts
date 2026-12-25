@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { getDashboardRanges, transformDashboardData } from "@/utils/dashboardUtils";
 import { DashboardConfig, defaultDashboardConfig } from "@/components/dashboard/DashboardCustomizer";
 import { toast } from "sonner";
@@ -91,7 +92,7 @@ export function useDashboard(storeId: string | null) {
         .single();
         
       const savedConfig = storeData?.config && typeof storeData.config === 'object' 
-        ? (storeData.config as Record<string, unknown>).dashboard_v2 
+        ? (storeData.config as Record<string, unknown>).dashboard_v2 as DashboardConfig | undefined
         : null;
 
       const [currentRes, comparisonRes, inventoryRes, sizesRes, expensesRes] = await Promise.all([
@@ -155,10 +156,10 @@ export function useDashboard(storeId: string | null) {
     setIsSavingConfig(true);
     try {
         const { data: currentStore } = await supabase.from('stores').select('config').eq('id', storeId).single();
-        const currentConfig = (currentStore?.config as Record<string, unknown>) || {};
+        const currentConfig = (currentStore?.config as { [key: string]: Json }) || {};
         const newConfig = {
             ...currentConfig,
-            dashboard_v2: uiConfig
+            dashboard_v2: { ...uiConfig }
         };
 
         const { error } = await supabase.from('stores').update({ config: newConfig }).eq('id', storeId);

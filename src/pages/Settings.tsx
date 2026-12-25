@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
-import { Palette, Shield, Building2, Receipt, Ruler, Tag, Bell, Box, Printer, Loader2, Bot } from "lucide-react";
+import { Palette, Shield, Building2, Receipt, Ruler, Tag, Bell, Box, Loader2, Bot } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigStore } from "@/store/useConfigStore";
 
@@ -17,7 +17,6 @@ const SkuAcronymsSettings = lazy(() => import("@/components/settings/SkuAcronyms
 const NotificationSettings = lazy(() => import("@/components/settings/NotificationSettings"));
 const ProductTypesMaster = lazy(() => import("@/components/settings/ProductTypesMaster"));
 const CategoryManager = lazy(() => import("@/components/settings/CategoryManager"));
-const CopyCenterSettings = lazy(() => import("@/components/settings/CopyCenterSettings"));
 const ChatbotSettings = lazy(() => import("@/components/settings/ChatbotSettings"));
 
 const TabLoadingSkeleton = () => (
@@ -52,7 +51,7 @@ export default function Settings() {
     const newSearchParams = new URLSearchParams(searchParams.toString());
     newSearchParams.set("tab", value);
     
-    const validTabs = ["branding", "roles", "business", "receipts", "sizes", "sku", "notifications", "categories", "print_center", "assistant"];
+    const validTabs = ["branding", "roles", "business", "receipts", "sizes", "sku", "notifications", "categories", "assistant"];
     if (!validTabs.includes(value)) {
       newSearchParams.delete("tab");
     }
@@ -91,7 +90,6 @@ export default function Settings() {
                   { value: "sku", label: "Acrónimos", icon: Tag },
                   { value: "notifications", label: "Alertas", icon: Bell },
                   { value: "categories", label: "Categorías", icon: Tag },
-                  { value: "print_center", label: "Centro de Copiado", icon: Printer },
                   { value: "assistant", label: "Asistente IA", icon: Bot },
                 ].map((tab) => (
                   <TabsTrigger
@@ -141,10 +139,6 @@ export default function Settings() {
 
                         <TabsContent value="categories" className="m-0 animate-pro-in">
                             <CategoryManager />
-                        </TabsContent>
-
-                        <TabsContent value="print_center" className="m-0 animate-pro-in">
-                            <CopyCenterSettings />
                         </TabsContent>
 
                         <TabsContent value="assistant" className="m-0 animate-pro-in">

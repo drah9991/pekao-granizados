@@ -73,7 +73,7 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
   const { storeId, storeName, switchStore, userRole, isLoading: isLoadingAuth, isSuperAdmin } = useAuth();
   const [stores, setStores] = useState<{ id: string; name: string }[]>([]);
   const [isSwitchingNode, setIsSwitchingNode] = useState(false);
-  const canSwitchStore = userRole === "admin" || userRole === "manager" || userRole === "owner";
+  const canSwitchStore = userRole === "admin" || userRole === "manager";
 
   const { activeTurn, isLoading: isLoadingTurn } = useTurn();
   const lowStockCount = useLowStockCount();
@@ -117,7 +117,7 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
     } else {
       hideCriticalBanner();
     }
-  }, [activeTurn, isLoadingTurn, location.pathname, showCriticalBanner, hideCriticalBanner]);
+  }, [activeTurn, isLoadingTurn, location.pathname, showCriticalBanner, hideCriticalBanner, navigate]);
 
   const handleQuickSwitch = async (newStoreId: string) => {
     if (newStoreId === storeId || isSwitchingNode) return;
@@ -479,14 +479,14 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                   <span>Ajustes Generales</span>
                 </DropdownMenuItem>
 
-                {(userRole === "admin" || userRole === "owner") && (
+                {userRole === "admin" && (
                   <DropdownMenuItem onClick={() => navigate("/users")} className="flex items-center gap-2 rounded-lg py-2.5 px-3 text-xs font-bold cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5">
                     <UserCog className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>Usuarios del Sistema</span>
                   </DropdownMenuItem>
                 )}
 
-                {(userRole === "owner" || userRole === "admin") && (
+                {userRole === "admin" && (
                   <DropdownMenuItem onClick={() => navigate("/settings/affiliates")} className="flex items-center gap-2 rounded-lg py-2.5 px-3 text-xs font-bold cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5">
                     <Gift className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>Embajadores</span>
@@ -628,8 +628,8 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                     { label: "Clientes", href: "/customers", icon: Users },
                     { label: "Estadísticas", href: "/reports", icon: BarChart3 },
                     { label: "Configuración", href: "/settings", icon: Settings },
-                    ...(userRole === "admin" || userRole === "owner" ? [{ label: "Usuarios", href: "/users", icon: UserCog }] : []),
-                    ...(userRole === "admin" || userRole === "owner" ? [{ label: "Embajadores", href: "/settings/affiliates", icon: Gift }] : []),
+                    ...(userRole === "admin" ? [{ label: "Usuarios", href: "/users", icon: UserCog }] : []),
+                    ...(userRole === "admin" ? [{ label: "Embajadores", href: "/settings/affiliates", icon: Gift }] : []),
                     ...(isSuperAdmin ? [{ label: "Panel SaaS", href: "/superadmin", icon: Shield }] : [])
                   ].map((item) => {
                     const active = isLinkActive(item.href);

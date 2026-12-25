@@ -119,8 +119,14 @@ export function SalesTable({
   );
 }
 
+// Columnas de orders que existen en la BD pero faltan en OrderWithDetails / tipos generados
+type OrderRowExtras = {
+  payment_method?: string | null;
+  tip_amount?: number | null;
+};
+
 function OrderRow({ order, isExpanded, onToggle, onView, onCancel, onEdit }: { 
-  order: OrderWithDetails, 
+  order: OrderWithDetails & OrderRowExtras, 
   isExpanded: boolean, 
   onToggle: () => void,
   onView: () => void,
@@ -219,7 +225,8 @@ function OrderRow({ order, isExpanded, onToggle, onView, onCancel, onEdit }: {
                     <div className="space-y-4">
                       <div className="flex justify-between items-center text-[10px] font-extrabold text-white uppercase tracking-[0.2em] italic">
                         <span className="text-white/70">Método de Pago</span>
-                        <span className="text-[#00F3FF] font-black">{order.payment_method?.toUpperCase() || "EFECTIVO"}</span>
+                        {/* El método vive en orders.payment (JSON); payment_method no existe en la tabla. */}
+                        <span className="text-[#00F3FF] font-black">{((order.payment as { method?: string } | null)?.method ?? order.payment_method)?.toUpperCase() || "EFECTIVO"}</span>
                       </div>
                       <div className="flex justify-between items-center text-[10px] font-extrabold text-white uppercase tracking-[0.2em] italic">
                         <span className="text-white/70">Tipo de Orden</span>

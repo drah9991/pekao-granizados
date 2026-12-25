@@ -11,6 +11,8 @@ import { toPaymentMethod } from "@/lib/salePayload";
 import { useCartStore } from "@/store/useCartStore";
 import type { PaymentMethod } from "@/components/pos/PaymentDialog";
 
+type SaleArgs = Parameters<ReturnType<typeof usePOS>["processSale"]>;
+
 export function usePOSPage() {
   const {
     cart, addToCart, updateQuantity, removeItem, subtotal,
@@ -97,8 +99,8 @@ export function usePOSPage() {
   const onConfirmSale = useCallback(async (
     method: PaymentMethod, 
     amountReceived: number, 
-    deliveryData?: Record<string, unknown>,
-    splitDetails?: Record<string, unknown>
+    deliveryData?: SaleArgs[7],
+    splitDetails?: SaleArgs[8]
   ) => {
     const checkoutKey = buildCheckoutKey(useCartStore.getState().checkoutNonce, {
       items: cart.map((item) => ({ id: String(item.id), quantity: Number(item.quantity), price: Number(item.price) })),

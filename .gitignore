@@ -52,3 +52,12 @@ test-results/
 
 # Diagnósticos internos (contienen detalles de seguridad; el repo es público)
 docs/diagnostico/
+
+# Salidas generadas por scripts/herramientas (no versionar)
+eslint_report.json
+lint_results.txt
+tsc_results.txt
+swagger_dump.json
+schema_dump.sql
+
+supabase/.temp/

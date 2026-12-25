@@ -21,10 +21,25 @@ interface PricingRuleFormData {
   active: boolean;
 }
 
+interface EditingPricingRule {
+  id: string;
+  name: string;
+  description?: string | null;
+  active: boolean;
+  type: string;
+  discount_type: string;
+  discount_value: number;
+  start_time?: string | null;
+  end_time?: string | null;
+  days_of_week?: number[] | null;
+  target_type: string;
+  target_id?: string | null;
+}
+
 interface PricingRuleFormProps {
   isOpen: boolean;
   onClose: () => void;
-  editingRule: Record<string, unknown> | null;
+  editingRule: EditingPricingRule | null;
   onSave: (id: string | undefined, ruleData: PricingRuleFormData) => Promise<unknown>;
   isProcessing: boolean;
   daysOfWeek: { value: number; label: string }[];

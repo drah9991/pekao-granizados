@@ -9,9 +9,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAlertStore } from "@/store/useAlertStore";
 import { AlertCircle, AlertTriangle, ShieldAlert } from "lucide-react";
+import type { ReactNode } from "react";
+
+// Forma esperada de modal.data (el store lo tipa como Record<string, unknown>)
+interface DiffSummaryData {
+  expected?: ReactNode;
+  actual?: ReactNode;
+  diff?: ReactNode;
+}
 
 export const BlockingModal = () => {
-  const { isVisible, title, description, data } = useAlertStore((state) => state.modal);
+  const { isVisible, title, description, data: rawData } = useAlertStore((state) => state.modal);
+  const data = rawData as DiffSummaryData | undefined;
   const hideModal = useAlertStore((state) => state.hideModal);
 
   return (

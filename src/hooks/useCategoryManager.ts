@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,7 +64,9 @@ export function useCategoryManager() {
   const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<CategoryFormData>({
-    resolver: zodResolver(categoryFormSchema),
+    // El tipo de entrada de zod marca opcionales los campos con .default(); aquí
+    // defaultValues siempre los aporta todos, así que el formulario usa el tipo de salida.
+    resolver: zodResolver(categoryFormSchema) as Resolver<CategoryFormData>,
     defaultValues: emptyDefaults
   });
 
@@ -129,7 +131,7 @@ export function useCategoryManager() {
       allow_toppings: category.allow_toppings ?? false,
       emoji_icon: category.emoji_icon ?? "📦",
       color_theme: category.color_theme ?? "bg-slate-500",
-      tax_rate: Number(category.tax_rate) ?? 0,
+      tax_rate: Number(category.tax_rate ?? 0),
       alert_threshold: category.alert_threshold ?? 10
     });
     setDialogIsOpen(true);

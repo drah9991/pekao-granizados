@@ -64,7 +64,7 @@ export const RecipeManagement = () => {
             if (!storeId) return [];
             const { data, error } = await supabase
                 .from('inventory_items')
-                // @ts-expect-error - The real column in the DB is 'unit'
+                // La columna real en la BD es 'unit'
                 .select('id, name, unit')
                 .eq('store_id', storeId)
                 .order('name');
@@ -301,7 +301,7 @@ export const RecipeManagement = () => {
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    recipes?.map((row: Record<string, unknown>) => (
+                                    recipes?.map((row) => (
                                         <TableRow key={row.id}>
                                             <TableCell className="font-bold text-foreground">
                                                 {((row.inventory_items as Record<string, unknown>)?.name as string) || "Desconocido"}

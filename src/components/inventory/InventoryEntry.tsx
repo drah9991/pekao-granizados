@@ -9,12 +9,13 @@ import { Badge } from "@/components/ui/badge";
 
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { supabaseRpc } from "@/integrations/supabase/types-extensions";
+import type { PostgrestError } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Enums, Tables } from "@/integrations/supabase/types";
 import { Package, Plus, Search, Zap, Check, ChevronRight, Filter, Layers, LayoutGrid, Tag, History, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { RefreshCcw } from "lucide-react";
 
 interface Product {
   id: string;
@@ -22,6 +23,12 @@ interface Product {
   type: Enums<'product_type'>;
   sku: string | null;
   price: number;
+}
+
+// Fila parcial de "recipes" (tabla ausente en los tipos generados)
+interface RecipeLink {
+  inventory_item_id: string;
+  quantity_required: number | null;
 }
 
 interface InventoryEntryProps {
@@ -34,7 +41,6 @@ const productTypeOptions: { value: Enums<'product_type'>; label: string }[] = [
   { value: "topping", label: "TOPPINGS" },
   { value: "sachet", label: "SACHETS" },
   { value: "sweet", label: "DULCES" },
-  { value: "other", label: "OTROS" },
 ];
 
 export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryProps) {
@@ -117,7 +123,7 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       if (!user) throw new Error("No hay sesión activa");
       
       // Explicit role check to warn user before DB fails
-      const allowedRoles = ['admin', 'manager', 'owner', 'store_manager'];
+      const allowedRoles = ['admin', 'manager'];
       if (userRole && !allowedRoles.includes(userRole as string)) {
         toast.error("Tu rol actual no tiene permisos para modificar inventario.");
         setIsProcessing(false);
@@ -160,16 +166,17 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       // 2. Sync with inventory_items (Recipe/Mixture level) if applicable
       // This is crucial for Granizados and products that deduct from tanks
       try {
-        const { data: recipes, error: recipesErr } = await supabase
-          .from("recipes")
+        // "recipes" no existe en los tipos generados: se tipa la respuesta localmente
+        const { data: recipes, error: recipesErr } = (await supabase
+          .from("recipes" as never)
           .select("inventory_item_id, quantity_required")
-          .eq("product_id", selectedProductId);
+          .eq("product_id", selectedProductId)) as unknown as { data: RecipeLink[] | null; error: PostgrestError | null };
         if (recipesErr) throw recipesErr;
 
         if (recipes && recipes.length > 0) {
           for (const recipe of recipes) {
             // Use the security definer RPC to bypass RLS for inventory items
-            const { error: incrementErr } = await supabase.rpc('increment_inventory_stock', {
+            const { error: incrementErr } = await supabaseRpc('increment_inventory_stock', {
               p_item_id: recipe.inventory_item_id,
               p_store_id: activeStoreId,
               p_amount: qtyNum * (recipe.quantity_required || 1)
@@ -212,7 +219,7 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       let errorMessage = "Fallo en sincronización";
       if (err.code === '42501' || err.message?.includes('row-level security')) {
         errorMessage = `Error de Permisos (RLS): Rol(${userRole || '?'}), Store(${activeStoreId.substring(0,6)}), Product(${selectedProductId.substring(0,6)}) no autorizado.`;
-      } else if (error.message) {
+      } else if (err.message) {
         errorMessage += ": " + err.message;
       }
       

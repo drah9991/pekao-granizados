@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { typedFrom } from "@/integrations/supabase/types-extensions";
-import type { TablesInsert } from "@/integrations/supabase/types";
+import type { Enums } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
@@ -41,42 +41,41 @@ export function useAdministration() {
     try {
       if (editingUser) {
         const { error: profileErr } = await supabase.from("profiles").update({
-          name: formData.name,
-          phone: formData.phone,
-          store_id: formData.store_id,
-          document_id: formData.document_id,
-          consent_habeas_data: formData.consent_habeas_data,
-        }).eq("id", editingUser.id);
+          name: formData.name as string,
+          phone: formData.phone as string,
+          store_id: formData.store_id as string,
+          document_id: formData.document_id as string,
+          consent_habeas_data: formData.consent_habeas_data as boolean,
+        }).eq("id", editingUser.id as string);
         if (profileErr) throw profileErr;
 
         if (formData.password) {
-            const { error: passwordErr } = await supabase.functions.invoke('update-user', { body: { userId: editingUser.id, password: formData.password } });
+            const { error: passwordErr } = await supabase.functions.invoke('update-user', { body: { userId: editingUser.id as string, password: formData.password } });
             if (passwordErr) throw passwordErr;
         }
 
-        const { error: roleDeleteErr } = await supabase.from("user_roles").delete().eq("user_id", editingUser.id);
+        const { error: roleDeleteErr } = await supabase.from("user_roles").delete().eq("user_id", editingUser.id as string);
         if (roleDeleteErr) throw roleDeleteErr;
-        const { error: roleInsertErr } = await supabase.from("user_roles").insert({ user_id: editingUser.id, role: formData.role as string });
+        const { error: roleInsertErr } = await supabase.from("user_roles").insert({ user_id: editingUser.id as string, role: formData.role as Enums<"app_role"> });
         if (roleInsertErr) {
           // Sin rol el usuario pierde acceso a todo (ProtectedRoute): se le devuelve el anterior.
-          const previousRole = editingUser.role as string | null;
+          const previousRole = editingUser.role as Enums<"app_role"> | null;
           if (previousRole) {
-            // types.ts está desactualizado (role es texto en la base): de ahí el cast.
-            await supabase.from("user_roles").insert({ user_id: String(editingUser.id), role: previousRole } as TablesInsert<"user_roles">);
+            await supabase.from("user_roles").insert({ user_id: String(editingUser.id), role: previousRole });
           }
           throw roleInsertErr;
         }
       } else {
         const { data: authData, error: signUpErr } = await supabase.auth.signUp({
-          email: formData.email,
-          password: formData.password,
+          email: formData.email as string,
+          password: formData.password as string,
           options: { data: { name: formData.name } }
         });
         if (signUpErr) throw signUpErr;
         if (authData.user) {
             const { error: newProfileErr } = await supabase.from("profiles").update({ store_id: formData.store_id as string, document_id: formData.document_id as string, consent_habeas_data: formData.consent_habeas_data as boolean }).eq("id", authData.user.id);
             if (newProfileErr) throw newProfileErr;
-            const { error: newRoleErr } = await supabase.from("user_roles").insert({ user_id: authData.user.id, role: formData.role as string });
+            const { error: newRoleErr } = await supabase.from("user_roles").insert({ user_id: authData.user.id, role: formData.role as Enums<"app_role"> });
             if (newRoleErr) throw newRoleErr;
         }
       }

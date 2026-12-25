@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Users, Star, CreditCard, LayoutGrid, UserPlus } from "lucide-react";
 import { formatCOP } from "@/lib/currency";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useCustomers, Customer } from "@/hooks/useCustomers";
 import CustomerCard from "@/components/customers/CustomerCard";
 import CustomerFormDialog from "@/components/customers/CustomerFormDialog";
@@ -15,7 +15,7 @@ const containerVariants = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
 };

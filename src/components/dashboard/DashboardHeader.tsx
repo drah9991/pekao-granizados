@@ -3,13 +3,13 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import DashboardCustomizer from "@/components/dashboard/DashboardCustomizer";
+import DashboardCustomizer, { type DashboardConfig } from "@/components/dashboard/DashboardCustomizer";
 
 interface DashboardHeaderProps {
   period: string;
   setPeriod: (period: "today" | "week" | "month" | "year") => void;
-  uiConfig: Record<string, unknown>;
-  setUiConfig: (config: Record<string, unknown>) => void;
+  uiConfig: DashboardConfig;
+  setUiConfig: (config: DashboardConfig) => void;
   isSavingConfig: boolean;
   handleSaveConfig: () => void;
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { typedFrom } from "@/integrations/supabase/types-extensions";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 
@@ -27,16 +28,16 @@ export function useMarketing() {
   });
 
   const saveRuleMutation = useMutation({
-    mutationFn: async ({ id, ruleData }: { id?: string; ruleData: Record<string, unknown> }) => {
+    mutationFn: async ({ id, ruleData }: { id?: string; ruleData: Omit<TablesInsert<'pricing_rules'>, 'store_id'> & { store_id?: string } }) => {
         setIsProcessing(true);
         if (id) {
             const { error } = await typedFrom.pricing_rules()
-                .update(ruleData as Parameters<ReturnType<typeof typedFrom.pricing_rules>['update']>[0])
+                .update(ruleData)
                 .eq("id", id);
             if (error) throw error;
         } else {
             const { error } = await typedFrom.pricing_rules()
-                .insert(ruleData as Parameters<ReturnType<typeof typedFrom.pricing_rules>['insert']>[0])
+                .insert({ ...ruleData, store_id: ruleData.store_id ?? storeId })
             if (error) throw error;
         }
     },

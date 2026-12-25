@@ -2,7 +2,6 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, HTMLMotionProps } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
@@ -54,14 +53,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
+    // Hover/tap con CSS (antes motion.button con spring): evita framer-motion en el bundle
+    // inicial y el coste de una instancia de animación por botón (grillas del POS).
     return (
-      <motion.button
-        whileHover={{ scale: 1.02, y: -2 }}
-        whileTap={{ scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 400, damping: 10 }}
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref as React.Ref<HTMLButtonElement>}
-        {...(props as React.Attributes & React.HTMLAttributes<HTMLElement>)}
+      <button
+        className={cn(buttonVariants({ variant, size, className }), "motion-safe:hover:-translate-y-0.5")}
+        ref={ref}
+        {...props}
       />
     );
   },

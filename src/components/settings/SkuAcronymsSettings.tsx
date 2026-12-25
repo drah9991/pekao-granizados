@@ -25,12 +25,12 @@ const productTypeOptions: { value: ProductType; label: string }[] = [
   { value: "topping", label: "Topping" },
   { value: "sachet", label: "Sachet" },
   { value: "sweet", label: "Dulce" },
-  { value: "other", label: "Otro" },
 ];
 
 export default function SkuAcronymsSettings() {
   const { userRole, storeId, isLoading: isLoadingAuth } = useAuth();
-  const acronyms = useConfigStore((state) => state.skuAcronyms);
+  // El store tipa skuAcronyms como Record<string, unknown>[]; las filas son de sku_acronyms
+  const acronyms = useConfigStore((state) => state.skuAcronyms) as SkuAcronym[];
   const loading = useConfigStore((state) => state.loading);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
   const [searchQuery, setSearchQuery] = useState("");

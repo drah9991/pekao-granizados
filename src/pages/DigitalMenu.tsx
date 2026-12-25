@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import "@fontsource/caveat/400.css";
+import "@fontsource/caveat/700.css";
+import "@fontsource/permanent-marker/400.css";
 import { useSearchParams } from "react-router-dom";
 import { useDigitalMenu } from "@/hooks/useDigitalMenu";
 import { useAuth } from "@/context/AuthContext";

@@ -1,18 +1,12 @@
 // Primero: declara el orden de capas CSS (preflight de Tailwind + base de Astryx).
 import "./styles/astryx-base.css";
 import { createRoot } from "react-dom/client";
-import { Buffer } from "buffer";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
-import "@fontsource/orbitron/700.css";
-import "@fontsource/orbitron/900.css";
-import "@fontsource/caveat/400.css";
-import "@fontsource/caveat/700.css";
-import "@fontsource/permanent-marker/400.css";
+// Caveat / Permanent Marker se cargan solo en el menú digital (pages/DigitalMenu.tsx).
 import { initSentry } from "./lib/sentry";
-import { initPostHog } from "./lib/posthog";
 import App from "./App.tsx";
 import "./index.css";
 import { registerSW } from 'virtual:pwa-register';
@@ -22,7 +16,10 @@ registerSW({ immediate: true });
 
 // Initialize telemetry/monitoring
 initSentry();
-initPostHog();
+// PostHog (~200 KB) fuera del bundle inicial: solo se descarga si hay key.
+if (import.meta.env.VITE_POSTHOG_KEY) {
+  import("./lib/posthog").then(({ initPostHog }) => initPostHog());
+}
 
 // Global handler for Vite dynamic import errors (e.g., when a new version is deployed)
 window.addEventListener('vite:preloadError', (event) => {

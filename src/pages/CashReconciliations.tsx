@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
+import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { useAuth } from "@/context/AuthContext";
 import { useTurn } from "@/hooks/useTurn";
 import { Button } from "@/components/ui/button";
@@ -68,8 +69,8 @@ export default function CashReconciliations() {
   const fetchReconciliations = async () => {
     setLoading(true);
     try {
-      let query = supabase
-        .from("cash_turns")
+      // "cash_turns" no está en los tipos generados
+      let query = typedFrom.cash_turns()
         .select(`
           *,
           profile:cashier_id(name),
@@ -154,8 +155,7 @@ export default function CashReconciliations() {
       const amount = parseFloat(closingAmount) || 0;
       
       // Update turn using RPC or standard query
-      const { error } = await supabase
-        .from("cash_turns")
+      const { error } = await typedFrom.cash_turns()
         .update({
           status: "closed",
           closing_amount: amount,

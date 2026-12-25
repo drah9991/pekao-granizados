@@ -38,6 +38,7 @@ export const useNotificationStore = create<NotificationStore>()(
       addNotification: (notification) => {
         const newNotification: AppNotification = {
           ...notification,
+          context: { path: window.location.pathname, ...notification.context },
           id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
           timestamp: Date.now(),
           read: false,

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json, TablesInsert } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 export interface ConfigStoreState {
@@ -17,7 +18,7 @@ export interface ConfigStoreState {
   setLoading: (loading: boolean) => void;
   
   updateStoreConfig: (storeId: string, updates: Record<string, unknown>) => Promise<void>;
-  updateReceiptTemplate: (storeId: string, template: Record<string, unknown>) => Promise<void>;
+  updateReceiptTemplate: (storeId: string, template: Omit<TablesInsert<"receipt_templates">, "store_id">) => Promise<void>;
   updateSizes: (sizes: Record<string, unknown>[]) => void;
   updateSkuAcronyms: (acronyms: Record<string, unknown>[]) => void;
   updateNotificationSettings: (settings: Record<string, unknown>[]) => void;
@@ -74,7 +75,7 @@ export const useConfigStore = create<ConfigStoreState>((set) => ({
       if (productTypesRes.error) console.error("Error fetching product_types_config:", productTypesRes.error);
 
       set({
-        storeConfig: storeRes.data?.config || null,
+        storeConfig: (storeRes.data?.config as Record<string, unknown>) || null,
         roles: rolesRes.data || [],
         rolePermissions: permsRes.data || [],
         receiptTemplate: receiptRes.data || null,
@@ -95,7 +96,7 @@ export const useConfigStore = create<ConfigStoreState>((set) => ({
     try {
       const { error } = await supabase
         .from("stores")
-        .update({ config: updates })
+        .update({ config: updates as { [key: string]: Json } })
         .eq("id", storeId);
       if (error) throw error;
       set({ storeConfig: updates });
@@ -122,9 +123,9 @@ export const useConfigStore = create<ConfigStoreState>((set) => ({
   },
 
   updateSizes: (sizes) => set({ sizes }),
-  updateSkuAcronyms: (acronyms) => set({ skuAcronyms }),
-  updateNotificationSettings: (settings) => set({ notificationSettings }),
-  updateProductTypes: (types) => set({ productTypes }),
+  updateSkuAcronyms: (acronyms) => set({ skuAcronyms: acronyms }),
+  updateNotificationSettings: (settings) => set({ notificationSettings: settings }),
+  updateProductTypes: (types) => set({ productTypes: types }),
   setRoles: (roles) => set({ roles }),
   setRolePermissions: (rolePermissions) => set({ rolePermissions })
 }));

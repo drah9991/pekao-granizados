@@ -114,8 +114,8 @@ export function TankLevelsList() {
   const { storeId: authStoreId, userRole } = useAuth();
   const [selectedStoreId, setSelectedStoreId] = React.useState<string | null>(null);
 
-  const isGlobalAdmin = userRole === 'admin' || userRole === 'manager' || userRole === 'owner';
-  const canInitialize = isGlobalAdmin || userRole === 'store_manager';
+  const isGlobalAdmin = userRole === 'admin' || userRole === 'manager';
+  const canInitialize = isGlobalAdmin;
 
   // Load stores list for global admins/managers/owners
   const { data: stores, isLoading: isLoadingStores } = useQuery({

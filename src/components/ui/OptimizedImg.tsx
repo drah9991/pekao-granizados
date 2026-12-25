@@ -34,7 +34,7 @@ export default function OptimizedImg({
       src={imgError && fallback ? fallback : src}
       alt={alt}
       loading={priority ? undefined : "lazy"}
-      fetchpriority={priority ? "high" : undefined}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       onLoad={handleLoad}
       onError={handleError}

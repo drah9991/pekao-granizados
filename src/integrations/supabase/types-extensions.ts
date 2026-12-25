@@ -8,14 +8,9 @@
  *   await supabaseRpc('process_sale', { sale_data });
  */
 
-import type { Json } from './types';
+import type { Database, Json } from './types';
 import { supabase } from './client';
-import type {
-  PostgrestQueryBuilder,
-  PostgrestFilterBuilder,
-  PostgrestSingleResponse,
-  PostgrestResponse,
-} from '@supabase/supabase-js';
+import type { PostgrestSingleResponse } from '@supabase/supabase-js';
 
 // ============================================================
 // Type helpers for tables that exist in DB but not in generated types
@@ -177,82 +172,17 @@ export interface ChatbotSettingsRow {
   updated_by: string | null;
 }
 
-// ============================================================
-// Typed query builders for missing tables
-// ============================================================
-
-type UnknownRow = Record<string, unknown>;
-
-/**
- * Typed helpers to query tables that exist in the DB but are missing from
- * the auto-generated Database type.
- *
- * Each method returns a properly typed PostgrestFilterBuilder so you can
- * chain .select(), .eq(), .order(), etc. with full type safety.
- */
+// Atajos por tabla: los tipos salen de types.ts.
 export const typedFrom = {
-  notifications: () =>
-    supabase.from('notifications') as unknown as PostgrestQueryBuilder<
-      NotificationRow,
-      NotificationRow,
-      unknown
-    >,
-
-  cash_turns: () =>
-    supabase.from('cash_turns') as unknown as PostgrestQueryBuilder<
-      CashTurnRow,
-      CashTurnRow,
-      unknown
-    >,
-
-  chatbot_settings: () =>
-    supabase.from('chatbot_settings') as unknown as PostgrestQueryBuilder<
-      ChatbotSettingsRow,
-      ChatbotSettingsRow,
-      unknown
-    >,
-
-  roles: () =>
-    supabase.from('roles') as unknown as PostgrestQueryBuilder<
-      RoleRow,
-      RoleRow,
-      unknown
-    >,
-
-  notification_settings: () =>
-    supabase.from('notification_settings') as unknown as PostgrestQueryBuilder<
-      NotificationSettingsRow,
-      NotificationSettingsRow,
-      unknown
-    >,
-
-  mix_preparations: () =>
-    supabase.from('mix_preparations') as unknown as PostgrestQueryBuilder<
-      MixPreparationRow,
-      MixPreparationRow,
-      unknown
-    >,
-
-  pricing_rules: () =>
-    supabase.from('pricing_rules') as unknown as PostgrestQueryBuilder<
-      PricingRuleRow,
-      PricingRuleRow,
-      unknown
-    >,
-
-  product_types_config: () =>
-    supabase.from('product_types_config') as unknown as PostgrestQueryBuilder<
-      ProductTypesConfigRow,
-      ProductTypesConfigRow,
-      unknown
-    >,
-
-  categories: () =>
-    supabase.from('categories') as unknown as PostgrestQueryBuilder<
-      CategoryRow,
-      CategoryRow,
-      unknown
-    >,
+  notifications: () => supabase.from('notifications'),
+  cash_turns: () => supabase.from('cash_turns'),
+  chatbot_settings: () => supabase.from('chatbot_settings'),
+  roles: () => supabase.from('roles'),
+  notification_settings: () => supabase.from('notification_settings'),
+  mix_preparations: () => supabase.from('mix_preparations'),
+  pricing_rules: () => supabase.from('pricing_rules'),
+  product_types_config: () => supabase.from('product_types_config'),
+  categories: () => supabase.from('categories'),
 };
 
 /**
@@ -262,7 +192,7 @@ export function supabaseRpc<R = unknown>(
   fnName: string,
   params?: Record<string, unknown>
 ) {
-  return supabase.rpc(fnName, params) as unknown as Promise<
+  return supabase.rpc(fnName as keyof Database['public']['Functions'], params as never) as unknown as Promise<
     PostgrestSingleResponse<R>
   >;
 }

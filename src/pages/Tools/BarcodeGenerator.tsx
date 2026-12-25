@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 
 export default function BarcodeGenerator() {
   const [value, setValue] = useState('PEKAO-12345');
-  const [format, setFormat] = useState('CODE128');
+  const [format, setFormat] = useState<React.ComponentProps<typeof ReactBarcode>['format']>('CODE128');
 
   const handleDownload = () => {
     const svg = document.getElementById('barcode-svg');

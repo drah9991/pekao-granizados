@@ -3,7 +3,7 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlusCircle, Search } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useInvoices } from "@/hooks/useInvoices";
 import InvoiceKPIs from "@/components/invoices/InvoiceKPIs";
 import InvoiceTable from "@/components/invoices/InvoiceTable";
@@ -15,14 +15,21 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
+};
+
+// Campos de las órdenes disponibles que se muestran en el selector
+type AvailableOrderView = {
+  id: string;
+  customer_name?: string | null;
+  total: number;
 };
 
 export default function Invoices() {
@@ -117,7 +124,7 @@ export default function Invoices() {
                       <SelectValue placeholder="SELECCIONAR OPERACIÓN..." />
                     </SelectTrigger>
                     <SelectContent className="glass-pro border-border rounded-2xl">
-                      {availableOrders.map((order) => (
+                      {(availableOrders as AvailableOrderView[]).map((order) => (
                         <SelectItem key={order.id} value={order.id} className="p-4 border-b border-border last:border-0 rounded-none hover:bg-muted/80">
                            <div className="flex flex-col gap-1">
                               <span className="text-[10px] font-black uppercase italic">#{order.id.slice(0,8)} • {order.customer_name}</span>

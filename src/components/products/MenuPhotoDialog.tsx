@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { toast } from "sonner";
 import { Camera, UploadCloud, FolderOpen, Wand2, ArrowRight, Check, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -113,7 +114,8 @@ export default function MenuPhotoDialog({
     setIsCreating(true);
     try {
       // Fetch default active categories to match names or create new ones
-      const { data: dbCats } = await supabase.from("categories").select("id, name");
+      // 'categories' no está en los tipos generados; typedFrom ejecuta el mismo supabase.from('categories')
+      const { data: dbCats } = await typedFrom.categories().select("id, name");
 
       const insertPromises = extractedProducts.map(async (prod) => {
         // Try to match category name

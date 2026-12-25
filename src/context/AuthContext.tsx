@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Enums, Tables } from '@/integrations/supabase/types';
 import { identifyUser, clearUser } from '@/lib/sentry';
 import { offlineService } from '@/lib/OfflineService';
-import { useNotificationStore, captureErrorDetails } from '@/stores/notificationStore';
+import { useNotificationStore, captureErrorDetails } from '@/store/notificationStore';
 
 type AppRole = Enums<'app_role'>;
 type Profile = Tables<'profiles'>;
@@ -177,7 +177,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (!isMounted.current) return;
 
         if (event === 'SIGNED_OUT') {
-          setAuthState({ user: null, session: null, isLoading: false, userRole: null, storeId: null, storeName: null });
+          setAuthState({ user: null, session: null, isLoading: false, userRole: null, storeId: null, storeName: null, subscriptionStatus: null, isSuperAdmin: false });
           clearUser(); // Clear Sentry user context
           offlineService.saveAuthSession(null);
           return;
@@ -204,7 +204,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         if (error || !session?.user) {
           if (isMounted.current) {
-            setAuthState({ user: null, session: null, isLoading: false, userRole: null, storeId: null, storeName: null });
+            setAuthState({ user: null, session: null, isLoading: false, userRole: null, storeId: null, storeName: null, subscriptionStatus: null, isSuperAdmin: false });
           }
           offlineService.saveAuthSession(null);
           return;

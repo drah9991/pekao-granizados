@@ -4,14 +4,15 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
-import { storesForLogin } from "@/lib/permissions";
+import { resolvePostLogin, type PostLoginClient, type PostLoginResult, type StoreOption } from "@/lib/postLogin";
 
-export interface StoreOption {
-  id: string;
-  name: string;
-  address?: string | null;
-  city?: string | null;
-}
+export type { StoreOption };
+
+/** Google devuelve al usuario aquí; Auth.tsx termina el acceso al ver el parámetro. */
+export const GOOGLE_RETURN_PARAM = "oauth";
+const GOOGLE_RETURN_PATH = `/auth?${GOOGLE_RETURN_PARAM}=google`;
+
+export const NOT_ENABLED_MESSAGE = "Tu cuenta no está habilitada en el sistema. Pide acceso al administrador de tu sede.";
 
 export function useAuthPage() {
   const navigate = useNavigate();
@@ -22,7 +23,73 @@ export function useAuthPage() {
   const [storeModalIsOpen, setStoreModalIsOpen] = useState(false);
   const [availableStores, setAvailableStores] = useState<StoreOption[]>([]);
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
-  const loginClientRef = useRef(supabase);
+  const loginClientRef = useRef<PostLoginClient>(supabase);
+
+  const applyPostLogin = async (result: PostLoginResult, userId: string, validatedMessage: string) => {
+    if (result.kind === "not-enabled") {
+      // La sesión ya existe: se cierra para que la cuenta no quede dentro sin sede ni permisos.
+      await loginClientRef.current.auth.signOut();
+      toast.error(NOT_ENABLED_MESSAGE);
+      return false;
+    }
+    if (result.kind === "choose-store") {
+      setAvailableStores(result.stores);
+      setPendingUserId(userId);
+      setStoreModalIsOpen(true);
+      toast.success(`${validatedMessage} Elige tu sucursal para continuar.`);
+      return true;
+    }
+    toast.success("¡Bienvenido al sistema!");
+    navigate(result.path);
+    return true;
+  };
+
+  /** Lleva a Google. Sin error el navegador sale de la app, así que la carga queda activa. */
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}${GOOGLE_RETURN_PATH}` },
+    });
+    if (error) {
+      console.error("Error starting Google sign-in:", error);
+      toast.error("No se pudo iniciar sesión con Google: " + error.message);
+      setIsLoading(false);
+    }
+  };
+
+  /**
+   * Al volver de Google: la sesión llega en la URL y supabase-js la guarda. Con Google la sesión
+   * siempre se recuerda (la casilla "recordarme" solo aplica al acceso con contraseña).
+   */
+  const completeOAuthLogin = async () => {
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const oauthError = query.get("error_description") ?? hash.get("error_description");
+    if (oauthError) {
+      toast.error("Google no completó el acceso: " + oauthError);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      const user = data.session?.user;
+      if (!user) {
+        toast.error("No se recibió la sesión de Google. Intenta de nuevo.");
+        return;
+      }
+      loginClientRef.current = supabase;
+      await applyPostLogin(await resolvePostLogin(supabase, user.id), user.id, "Cuenta de Google validada.");
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Error desconocido";
+      console.error("Error completing Google sign-in:", error);
+      toast.error("Error al iniciar sesión con Google: " + msg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleLogin = async (email: string, password: string) => {
     setIsLoading(true);
@@ -50,36 +117,14 @@ export function useAuthPage() {
       if (error) throw error;
 
       const user = authData?.user;
-      if (user) {
-        // La sesión vive en clientToUse (con "recordarme" apagado no es el cliente global).
-        loginClientRef.current = clientToUse;
-        const [{ data: allStores }, { data: profile }, { data: roleRow }] = await Promise.all([
-          clientToUse.from("stores").select("id, name, address").order("name", { ascending: true }),
-          // is_superadmin existe en la base pero no en types.ts: se pide con "*".
-          clientToUse.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-          clientToUse.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
-        ]);
-
-        const stores = storesForLogin(allStores ?? [], {
-          userRole: roleRow?.role ?? null,
-          isSuperAdmin: profile != null && "is_superadmin" in profile && profile.is_superadmin === true,
-          profileStoreId: profile?.store_id,
-        });
-
-        if (stores.length > 1) {
-          setAvailableStores(stores);
-          setPendingUserId(user.id);
-          setStoreModalIsOpen(true);
-          toast.success("Credenciales validadas. Elige tu sucursal para continuar.");
-          return true;
-        } else if (stores.length === 1 && stores[0].id !== profile?.store_id) {
-          await clientToUse.from("profiles").update({ store_id: stores[0].id }).eq("id", user.id);
-        }
+      if (!user) {
+        toast.success("¡Bienvenido al sistema!");
+        navigate("/dashboard");
+        return true;
       }
-
-      toast.success("¡Bienvenido al sistema!");
-      navigate("/dashboard");
-      return true;
+      // La sesión vive en clientToUse (con "recordarme" apagado no es el cliente global).
+      loginClientRef.current = clientToUse;
+      return await applyPostLogin(await resolvePostLogin(clientToUse, user.id), user.id, "Credenciales validadas.");
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : "Error desconocido";
       console.error("Error logging in:", error);
@@ -103,43 +148,9 @@ export function useAuthPage() {
       toast.success("Sucursal conectada con éxito.");
       setStoreModalIsOpen(false);
       navigate("/dashboard");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error selecting store:", err);
       toast.error("Error al seleccionar la sucursal.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSignup = async (email: string, password: string, fullName: string) => {
-    setIsLoading(true);
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password: password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-          },
-        },
-      });
-
-      if (error) throw error;
-
-      if (!data.user) {
-        toast.info("¡Cuenta creada! Por favor, revisa tu correo para verificarla.");
-        navigate("/auth"); 
-        return true;
-      }
-
-      toast.success("¡Cuenta creada exitosamente!");
-      navigate("/onboarding"); 
-      return true;
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Error desconocido";
-      console.error("Error signing up:", error);
-      toast.error("Error al crear cuenta: " + msg);
-      return false;
     } finally {
       setIsLoading(false);
     }
@@ -154,6 +165,7 @@ export function useAuthPage() {
     availableStores,
     handleSelectStoreAndProceed,
     handleLogin,
-    handleSignup
+    handleGoogleLogin,
+    completeOAuthLogin,
   };
 }

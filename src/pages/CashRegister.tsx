@@ -4,7 +4,7 @@ import { CashKPIs } from "@/components/cash/CashKPIs";
 import { CashLiquidityCard } from "@/components/cash/CashLiquidityCard";
 import { CashTransactionTable } from "@/components/cash/CashTransactionTable";
 import { useAuth } from "@/context/AuthContext";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ const containerVariants = {
   }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: {
     y: 0,

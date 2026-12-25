@@ -5,6 +5,8 @@ import { RotateCcw } from "lucide-react";
 import { useCategoryManager } from "@/hooks/useCategoryManager";
 import { CategoryTable } from "@/components/settings/CategoryTable";
 import { CategoryFormDialog } from "@/components/settings/CategoryFormDialog";
+import type { UseFormHandleSubmit } from "react-hook-form";
+import type { CategoryFormData } from "@/hooks/useCategoryManager";
 
 export default function CategoryManager() {
   const cm = useCategoryManager();
@@ -71,7 +73,9 @@ export default function CategoryManager() {
         isUploading={cm.isUploading}
         imageUrlValue={cm.imageUrlValue}
         register={cm.register}
-        handleSubmit={cm.handleSubmit}
+        // useCategoryManager filtra un genérico TFieldValues sin resolver (zodResolver v5);
+        // en runtime los datos validados son CategoryFormData, por eso el doble cast
+        handleSubmit={cm.handleSubmit as unknown as UseFormHandleSubmit<CategoryFormData>}
         setValue={cm.setValue}
         watch={cm.watch}
         errors={cm.errors}

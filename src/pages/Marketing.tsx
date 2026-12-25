@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Plus, Megaphone, Clock, LayoutGrid } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useMarketing } from "@/hooks/useMarketing";
 import PricingRuleCard from "@/components/marketing/PricingRuleCard";
 import PricingRuleForm from "@/components/marketing/PricingRuleForm";
+
+type PricingRule = React.ComponentProps<typeof PricingRuleCard>["rule"];
 
 const DAYS_OF_WEEK = [
   { value: 1, label: "Lunes" },
@@ -22,14 +24,14 @@ const containerVariants = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 100, damping: 15 } }
 };
 
 export default function Marketing() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingRule, setEditingRule] = useState<Record<string, unknown> | null>(null);
+  const [editingRule, setEditingRule] = useState<PricingRule | null>(null);
   
   const { 
     rules, 
@@ -45,7 +47,7 @@ export default function Marketing() {
     setIsDialogOpen(true);
   };
 
-  const openEditDialog = (rule: Record<string, unknown>) => {
+  const openEditDialog = (rule: PricingRule) => {
     setEditingRule(rule);
     setIsDialogOpen(true);
   };
@@ -138,7 +140,7 @@ export default function Marketing() {
                 isOpen={isDialogOpen}
                 onClose={() => setIsDialogOpen(false)}
                 editingRule={editingRule}
-                onSave={saveRule}
+                onSave={(id, ruleData) => saveRule({ id, ruleData: { ...ruleData } })}
                 isProcessing={isProcessing}
                 daysOfWeek={DAYS_OF_WEEK}
                 storeId={storeId}

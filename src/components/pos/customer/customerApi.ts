@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 
 export interface Customer {
   id: string;
@@ -58,20 +59,32 @@ export async function searchCustomers(query: string): Promise<Customer[]> {
   return data || [];
 }
 
+type CustomerInsert = TablesInsert<"customers">;
+
+/**
+ * Inserta un cliente con su sede. Producción exige `customers.store_id`; staging no
+ * tiene la columna y responde PGRST204, así que ahí se reintenta sin ella.
+ */
+export async function insertCustomer(row: CustomerInsert, storeId?: string | null) {
+  const insert = (values: CustomerInsert) =>
+    supabase.from("customers").insert([values]).select(CUSTOMER_COLUMNS).single();
+
+  if (!storeId) return insert(row);
+  const result = await insert({ ...row, store_id: storeId } as CustomerInsert);
+  return result.error?.code === "PGRST204" ? insert(row) : result;
+}
+
 /** Crea el cliente con los campos recortados; los opcionales vacíos se guardan como null. */
-export async function createCustomer(input: NewCustomerInput): Promise<Customer> {
-  const { data, error } = await supabase
-    .from("customers")
-    .insert([
-      {
-        name: input.name.trim(),
-        phone: input.phone.trim() || null,
-        email: input.email.trim() || null,
-        document_id: input.documentId.trim() || null,
-      },
-    ])
-    .select(CUSTOMER_COLUMNS)
-    .single();
+export async function createCustomer(input: NewCustomerInput, storeId?: string | null): Promise<Customer> {
+  const { data, error } = await insertCustomer(
+    {
+      name: input.name.trim(),
+      phone: input.phone.trim() || null,
+      email: input.email.trim() || null,
+      document_id: input.documentId.trim() || null,
+    },
+    storeId,
+  );
 
   if (error) throw error;
   return data;

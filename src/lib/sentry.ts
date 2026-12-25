@@ -1,4 +1,9 @@
-import * as Sentry from "@sentry/react";
+// Fachada ligera de Sentry: el SDK (~100 KB min) no va en el bundle inicial; se descarga en
+// paralelo al arrancar. Las llamadas hechas antes de que cargue se encolan en la promesa.
+// Contrapartida: errores no capturados en los primeros milisegundos (antes de cargar) se pierden.
+type SentryModule = typeof import("@sentry/react");
+
+let sentryPromise: Promise<SentryModule | null> = Promise.resolve(null);
 
 export function initSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
@@ -8,17 +13,13 @@ export function initSentry() {
     return;
   }
 
+  sentryPromise = import("@sentry/react").then((Sentry) => {
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE, // 'development' | 'production'
     enabled: import.meta.env.PROD,      // only send in production
     integrations: [
       Sentry.browserTracingIntegration(),
-      // Los replays no deben llevar nombres, teléfonos ni documentos de clientes (Ley 1581).
-      Sentry.replayIntegration({
-        maskAllText: true,
-        blockAllMedia: true,
-      }),
     ],
     ignoreErrors: [
       "Failed to execute 'selectNode' on 'Range'",
@@ -39,14 +40,30 @@ export function initSentry() {
       return event;
     },
   });
+
+  // Replay (~300 KB) se descarga del CDN de Sentry cuando el navegador está libre, no en el bundle.
+  // Solo en producción: en dev Sentry está deshabilitado y no tiene sentido descargarlo.
+  if (import.meta.env.PROD) {
+    const loadReplay = () =>
+      Sentry.lazyLoadIntegration("replayIntegration")
+        .then((replayIntegration) =>
+          // Los replays no deben llevar nombres, teléfonos ni documentos de clientes (Ley 1581).
+          Sentry.addIntegration(replayIntegration({ maskAllText: true, blockAllMedia: true })),
+        )
+        .catch(() => {
+          // CDN bloqueado (adblock/offline): seguir sin replay.
+        });
+    if ("requestIdleCallback" in window) window.requestIdleCallback(loadReplay, { timeout: 10_000 });
+    else setTimeout(loadReplay, 3_000);
+  }
+  return Sentry;
+  }).catch(() => null); // Sin red / adblock: la app sigue sin telemetría.
 }
 
 // Helper to capture errors manually
 export function captureError(error: Error, context?: Record<string, unknown>) {
   if (import.meta.env.PROD) {
-    Sentry.captureException(error, {
-      extra: context,
-    });
+    sentryPromise.then((Sentry) => Sentry?.captureException(error, { extra: context }));
   } else {
     console.error("[Sentry Dev]", error, context);
   }
@@ -54,16 +71,16 @@ export function captureError(error: Error, context?: Record<string, unknown>) {
 
 // Helper to identify the logged-in user
 export function identifyUser(user: { id: string; email?: string; name?: string }) {
-  Sentry.setUser({
-    id: user.id,
-    email: user.email,
-    username: user.name,
-  });
+  sentryPromise.then((Sentry) =>
+    Sentry?.setUser({
+      id: user.id,
+      email: user.email,
+      username: user.name,
+    }),
+  );
 }
 
 // Clear user on logout
 export function clearUser() {
-  Sentry.setUser(null);
+  sentryPromise.then((Sentry) => Sentry?.setUser(null));
 }
-
-export { Sentry };

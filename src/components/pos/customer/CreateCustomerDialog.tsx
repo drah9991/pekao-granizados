@@ -6,6 +6,8 @@ import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/errorMessage";
+import { useAuth } from "@/context/AuthContext";
 import { createCustomer, type Customer, type NewCustomerInput } from "./customerApi";
 
 interface CreateCustomerDialogProps {
@@ -17,6 +19,7 @@ interface CreateCustomerDialogProps {
 const EMPTY_FORM: NewCustomerInput = { name: "", documentId: "", phone: "", email: "" };
 
 export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: CreateCustomerDialogProps) {
+  const { storeId } = useAuth();
   const [form, setForm] = useState<NewCustomerInput>(EMPTY_FORM);
   const [isNameMissing, setIsNameMissing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -33,14 +36,14 @@ export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: Create
     }
     setIsCreating(true);
     try {
-      const customer = await createCustomer(form);
+      const customer = await createCustomer(form, storeId);
       toast.success("Cliente creado exitosamente");
       setForm(EMPTY_FORM);
       onCreated(customer);
       onOpenChange(false);
     } catch (error: unknown) {
       console.error("Error creating customer:", error);
-      toast.error("Error al crear cliente: " + (error instanceof Error ? error.message : String(error)));
+      toast.error("Error al crear cliente: " + errorMessage(error));
     } finally {
       setIsCreating(false);
     }

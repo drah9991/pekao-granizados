@@ -3,11 +3,14 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Store as StoreIcon, Settings as SettingsIcon, Trash2, MapPin, Percent, ShieldCheck, Power, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Tables } from "@/integrations/supabase/types";
+
+export type StoreRecord = Tables<"stores">;
 
 interface StoreCardProps {
-  store: Record<string, unknown>;
+  store: StoreRecord;
   idx: number;
-  onEdit: (s: Record<string, unknown>) => void;
+  onEdit: (s: StoreRecord) => void;
   canManage: boolean;
   isActive: boolean;
   canSwitch: boolean;

@@ -1,22 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card } from "@astryxdesign/core/Card";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Divider } from "@astryxdesign/core/Divider";
 import { VStack } from "@astryxdesign/core/VStack";
 import { IceCream, ShieldCheck, Zap, Layers } from "lucide-react";
 import { useBranding } from "@/context/BrandingContext";
 import { InteractiveCursor } from "@/components/ui/InteractiveCursor";
-import { useAuthPage } from "@/hooks/useAuthPage";
+import { GOOGLE_RETURN_PARAM, useAuthPage } from "@/hooks/useAuthPage";
 import LoginForm from "@/components/auth/LoginForm";
-import SignupForm from "@/components/auth/SignupForm";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { StoreSelectorDialog } from "@/components/auth/StoreSelectorDialog";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import ThemeToggle from "@/components/ThemeToggle";
 
-type AuthMode = "login" | "signup";
-
 export default function Auth() {
-  const [mode, setMode] = useState<AuthMode>("login");
   const { logoUrl, brandName, isLoadingBranding } = useBranding();
   const { 
     isLoading, 
@@ -27,9 +24,18 @@ export default function Auth() {
     availableStores, 
     handleSelectStoreAndProceed, 
     handleLogin, 
-    handleSignup 
+    handleGoogleLogin,
+    completeOAuthLogin,
   } = useAuthPage();
   const [searchParams] = useSearchParams();
+  // Una sola vez por visita: en desarrollo StrictMode monta los efectos dos veces.
+  const hasHandledOAuthReturn = useRef(false);
+
+  useEffect(() => {
+    if (!searchParams.has(GOOGLE_RETURN_PARAM) || hasHandledOAuthReturn.current) return;
+    hasHandledOAuthReturn.current = true;
+    completeOAuthLogin();
+  }, [searchParams, completeOAuthLogin]);
 
   useEffect(() => {
     const ref = searchParams.get("ref");
@@ -156,27 +162,15 @@ export default function Auth() {
           {/* glass-pro conserva el efecto vidrio de Pekao sobre el fondo aurora. */}
           <Card elevation="high" padding={6} className="glass-pro backdrop-blur-xl">
             <VStack gap={6}>
-              <SegmentedControl
-                label="Acceso o registro"
-                size="lg"
-                layout="fill"
-                value={mode}
-                onChange={(value) => setMode(value as AuthMode)}
-              >
-                <SegmentedControlItem value="login" label="Acceso" />
-                <SegmentedControlItem value="signup" label="Registro" />
-              </SegmentedControl>
+              <LoginForm
+                isLoading={isLoading}
+                rememberMe={rememberMe}
+                onRememberMeChange={setRememberMe}
+                onLogin={handleLogin}
+              />
 
-              {mode === "login" ? (
-                <LoginForm
-                  isLoading={isLoading}
-                  rememberMe={rememberMe}
-                  onRememberMeChange={setRememberMe}
-                  onLogin={handleLogin}
-                />
-              ) : (
-                <SignupForm isLoading={isLoading} onSignup={handleSignup} />
-              )}
+              <Divider label="o" />
+              <GoogleSignInButton isLoading={isLoading} onClick={handleGoogleLogin} />
             </VStack>
           </Card>
 

@@ -17,11 +17,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useConfigStore } from "@/store/useConfigStore";
 import { useAuth } from "@/context/AuthContext";
 
-type Size = Tables<'sizes'>;
+// capacity_value/capacity_unit existen en la BD pero faltan en los tipos generados
+type Size = Tables<'sizes'> & {
+  capacity_value?: number | null;
+  capacity_unit?: string | null;
+};
 
 export default function SizesSettings() {
   const { storeId: userStoreId } = useAuth();
-  const sizes = useConfigStore((state) => state.sizes);
+  // El store tipa sizes como Record<string, unknown>[]; las filas son de la tabla sizes
+  const sizes = useConfigStore((state) => state.sizes) as Size[];
   const loading = useConfigStore((state) => state.loading);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
   const [searchQuery, setSearchQuery] = useState("");

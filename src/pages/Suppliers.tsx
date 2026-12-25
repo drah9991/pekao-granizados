@@ -9,17 +9,19 @@ import { toast } from "sonner";
 import { Plus, Edit2, Trash2, Phone, Mail, MapPin, Globe, UserCheck, StickyNote } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Columnas añadidas por migración (20260717000000_add_fields_to_suppliers) aún no
+// presentes en los tipos generados: se marcan opcionales para aceptar la fila tipada.
 interface Supplier {
   id: string;
   name: string;
-  commercial_name: string | null;
-  nit_doc: string | null;
+  commercial_name?: string | null;
+  nit_doc?: string | null;
   phone: string | null;
   email: string | null;
   address: string | null;
-  website: string | null;
-  contact_name: string | null;
-  notes: string | null;
+  website?: string | null;
+  contact_name?: string | null;
+  notes?: string | null;
   created_at: string | null;
 }
 
