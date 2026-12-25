@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useMovementDraft } from "@/hooks/useMovementDraft";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -89,6 +90,27 @@ export function useInventory() {
   const [totalPagado, setTotalPagado] = useState("");
   const [saleDeCaja, setSaleDeCaja] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [registeredTotal, setRegisteredTotal] = useState(0);
+
+  const { savedAt: draftSavedAt, discard: discardDraft } = useMovementDraft(
+    user?.id,
+    storeId,
+    { fecha, tipo, facturaNo, nota, proveedor, selectedProductForItem, itemQty, itemTotal, addedItems, totalPagado, saleDeCaja, registeredTotal },
+    (draft) => {
+      setFecha(draft?.fecha ?? new Date().toISOString().split('T')[0]);
+      setTipo(draft?.tipo ?? "Entrada - Compra");
+      setFacturaNo(draft?.facturaNo ?? "");
+      setNota(draft?.nota ?? "");
+      setProveedor(draft?.proveedor ?? "");
+      setSelectedProductForItem(draft?.selectedProductForItem ?? "");
+      setItemQty(draft?.itemQty ?? "");
+      setItemTotal(draft?.itemTotal ?? "");
+      setAddedItems(draft?.addedItems ?? []);
+      setTotalPagado(draft?.totalPagado ?? "");
+      setSaleDeCaja(draft?.saleDeCaja ?? false);
+      setRegisteredTotal(draft?.registeredTotal ?? 0);
+    },
+  );
 
   // Fetch all initial data
   const fetchData = async () => {
@@ -250,7 +272,8 @@ export function useInventory() {
   };
 
   // Calculate Total of purchase items in dialog
-  const calculatedPurchaseTotal = addedItems.reduce((acc, curr) => acc + curr.total, 0);
+  // Incluye lo ya guardado: si no, un reintento registraría el gasto y el "debe" por menos.
+  const calculatedPurchaseTotal = registeredTotal + addedItems.reduce((acc, curr) => acc + curr.total, 0);
   const calculatedDebe = Math.max(0, calculatedPurchaseTotal - (Number(totalPagado) || 0));
 
   // Save Movement
@@ -321,6 +344,10 @@ export function useInventory() {
             if (insertErr) throw insertErr;
           }
         }
+
+        // Ya registrado: sale de la lista (y del borrador) para que un reintento no lo duplique.
+        setRegisteredTotal(prev => prev + item.total);
+        setAddedItems(prev => prev.filter(pending => pending !== item));
       }
 
       // If saleDeCaja is checked and we have a cost, record cash register movement or expense
@@ -351,6 +378,10 @@ export function useInventory() {
       setProveedor("");
       setTotalPagado("");
       setSaleDeCaja(false);
+      setRegisteredTotal(0);
+      setSelectedProductForItem("");
+      setItemQty("");
+      setItemTotal("");
       fetchData();
     } catch (err: any) {
       console.error("Error registering movement:", err);
@@ -403,5 +434,7 @@ export function useInventory() {
     saleDeCaja, setSaleDeCaja,
     isSaving,
     handleSaveMovement,
+    draftSavedAt,
+    discardDraft,
   };
 }
