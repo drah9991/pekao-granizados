@@ -1,7 +1,8 @@
 -- Solo lectura. Comprueba si las protecciones de octubre están aplicadas en la base.
 SELECT 'Un usuario no puede cambiarse sede ni hacerse superadmin' AS proteccion,
        EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.profiles'::regclass
-               AND NOT tgisinternal AND tgname ILIKE '%guard%') AS aplicada
+               AND NOT tgisinternal
+               AND tgname IN ('enforce_profile_privileges', 'guard_profile_privileges')) AS aplicada
 UNION ALL
 SELECT 'La venta valida sede y empleado',
        EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace

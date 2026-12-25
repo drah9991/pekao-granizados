@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { supabase } from '@/integrations/supabase/client';
 import type { Enums, Tables } from '@/integrations/supabase/types';
 import { identifyUser, clearUser } from '@/lib/sentry';
+import { isNetworkError, withNetworkRetry } from '@/lib/networkRetry';
 import { offlineService } from '@/lib/OfflineService';
 import { useNotificationStore, captureErrorDetails } from '@/store/notificationStore';
 
@@ -65,11 +66,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const fetchProfileAndRole = async (userId: string) => {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    const { data: profile, error: profileError } = await withNetworkRetry(() =>
+      supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single(),
+    );
 
     if (profileError || !profile) {
       console.error("Error fetching user profile:", profileError);
@@ -89,16 +92,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
 
       if (isMounted.current) {
-        setAuthState(prev => ({ ...prev, user: null, userRole: null, storeId: null, storeName: null }));
+        // Sin conexión, quien ya estaba dentro sigue dentro: se conserva su perfil.
+        setAuthState(prev =>
+          isNetworkError(profileError) && prev.user?.id === userId
+            ? prev
+            : { ...prev, user: null, userRole: null, storeId: null, storeName: null },
+        );
       }
       return;
     }
 
-    const { data: roleData, error: roleError } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
+    const { data: roleData, error: roleError } = await withNetworkRetry(() =>
+      supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .maybeSingle(),
+    );
 
     if (roleError) {
       console.error("Error fetching user role:", roleError);
@@ -136,7 +146,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setAuthState(prev => ({
         ...prev,
         user: profile,
-        userRole: (roleData?.role as AppRole) || null,
+        userRole: isNetworkError(roleError) && prev.user?.id === userId ? prev.userRole : (roleData?.role as AppRole) || null,
         storeId: profile.store_id,
         storeName,
         subscriptionStatus: subscriptionStatus as any,
