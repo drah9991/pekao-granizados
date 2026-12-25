@@ -153,6 +153,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isSuperAdmin: profile.is_superadmin === true,
       }));
 
+      // El perfil cargó: los avisos de un intento anterior ya no aplican.
+      if (!roleError) useNotificationStore.getState().clearFromComponent('AuthContext');
+
       // Identify user in Sentry for error context
       identifyUser({
         id: profile.id,

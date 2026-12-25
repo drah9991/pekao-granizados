@@ -27,7 +27,20 @@ interface NotificationStore {
   markAllAsRead: () => void;
   clearAll: () => void;
   clearNotification: (id: string) => void;
+  /** Quita los avisos de un componente cuando su problema ya se resolvió. */
+  clearFromComponent: (component: string) => void;
 }
+
+/** Deja una sola entrada por aviso repetido (la primera de la lista, que es la más reciente). */
+const unique = (notifications: AppNotification[]) => {
+  const seen = new Set<string>();
+  return notifications.filter((n) => {
+    const key = JSON.stringify([n.level, n.title, n.message]);
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
+};
+
+const countUnread = (notifications: AppNotification[]) => notifications.filter((n) => !n.read).length;
 
 export const useNotificationStore = create<NotificationStore>()(
   persist(
@@ -44,10 +57,10 @@ export const useNotificationStore = create<NotificationStore>()(
           read: false,
         };
 
-        set((state) => ({
-          notifications: [newNotification, ...state.notifications].slice(0, 100), // Keep last 100
-          unreadCount: state.unreadCount + 1,
-        }));
+        set((state) => {
+          const notifications = unique([newNotification, ...state.notifications]).slice(0, 100); // Keep last 100
+          return { notifications, unreadCount: countUnread(notifications) };
+        });
       },
 
       markAsRead: (id) => {
@@ -64,6 +77,13 @@ export const useNotificationStore = create<NotificationStore>()(
           notifications: state.notifications.map((n) => ({ ...n, read: true })),
           unreadCount: 0,
         }));
+      },
+
+      clearFromComponent: (component) => {
+        set((state) => {
+          const notifications = state.notifications.filter((n) => n.context?.component !== component);
+          return { notifications, unreadCount: countUnread(notifications) };
+        });
       },
 
       clearAll: () => {
@@ -84,6 +104,11 @@ export const useNotificationStore = create<NotificationStore>()(
     }),
     {
       name: 'pekao-notifications',
+      // Los repetidos que ya quedaron guardados se juntan al abrir la app.
+      merge: (persisted, current) => {
+        const notifications = unique((persisted as Partial<NotificationStore> | undefined)?.notifications ?? []);
+        return { ...current, notifications, unreadCount: countUnread(notifications) };
+      },
       partialize: (state) => ({
         notifications: state.notifications.slice(0, 50), // Persist only last 50
         unreadCount: state.unreadCount,
