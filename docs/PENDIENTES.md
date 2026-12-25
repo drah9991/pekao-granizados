@@ -21,9 +21,9 @@ Estado al 2026-12-25: producción en `b0e403f`, `staging` en `b3f74ac`.
 - [ ] **(tú)** Si ECC Tools sigue sin publicar checks: darle "Checks: read and write".
 
 ## 3. Integrar correcciones de seguridad (`agente-seguridad`)
-- [ ] Cabeceras, filtrado de tokens en Sentry, CSV sin fórmulas, modelos de chat limitados, `npm audit fix`.
+- [x] Cabeceras, filtrado de tokens en Sentry, CSV sin fórmulas, modelos de chat limitados, `npm audit fix`.
 - [ ] Probar en la vista previa que las cabeceras no rompan la app ni el chat.
-- [ ] Política de usuarios: un gerente no puede tocar cuentas de mayor privilegio.
+- [x] Política de usuarios: un gerente no puede tocar cuentas de mayor privilegio.
 - [ ] Webhook de Wompi y cron de retención. **(tú)** Antes de desplegar las funciones: definir
       `WOMPI_EVENTS_SECRET` y `CRON_SECRET`, y hacer que el cron envíe la credencial.
 
