@@ -78,6 +78,17 @@ describe("NotificationCenter", () => {
     expect(screen.queryByText("pantalla inventario")).not.toBeInTheDocument();
   });
 
+  it("eliminar solo quita los avisos de este equipo y conserva los de la sede", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    useNotificationStore.getState().addNotification({ level: "error", title: "Falló el cobro", message: "x" });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Eliminar avisos de este equipo" }));
+
+    expect(useNotificationStore.getState().notifications).toEqual([]);
+    expect(screen.getByText("Inventario Bajo: Mezcla Mora")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Eliminar avisos de este equipo" })).not.toBeInTheDocument();
+  });
+
   it("un aviso local lleva a la pantalla donde ocurrió", () => {
     window.history.pushState({}, "", "/sales");
     useNotificationStore.getState().addNotification({ level: "error", title: "Falló el cobro", message: "x" });

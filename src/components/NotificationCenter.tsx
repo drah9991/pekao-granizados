@@ -216,8 +216,9 @@ export function NotificationCenter() {
     }
   };
 
+  // Los avisos de la base son de toda la sede y no se pueden borrar: solo se quitan los de este equipo.
   const handleClearAll = () => {
-    if (confirm('¿Eliminar todas las notificaciones?')) {
+    if (confirm('¿Eliminar los avisos de este equipo? Los de la sede se conservan.')) {
       clearAll();
     }
   };
@@ -276,10 +277,12 @@ export function NotificationCenter() {
                         Marcar todas
                       </Button>
                     )}
-                    {notifications.length > 0 && (
+                    {local.notifications.length > 0 && (
                       <Button
                         variant="ghost"
                         size="sm"
+                        aria-label="Eliminar avisos de este equipo"
+                        title="Eliminar avisos de este equipo"
                         onClick={handleClearAll}
                         className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                       >
