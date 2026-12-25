@@ -11,18 +11,15 @@
  *
  * Validado contra: src/hooks/useLowStockCount.ts y migration 20260304000001
  */
-import { createClient } from "@supabase/supabase-js";
+import { defineTool } from "eve/tools";
+import { fetchAll } from "../lib/paginate";
+import { getSupabase } from "../lib/supabase";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-export default {
+export default defineTool({
   description:
     "Consulta todos los items de inventario con stock por debajo del mínimo configurado. Opera sobre la tabla inventory_items. Retorna nombre, sucursal, stock actual, mínimo y si es mezcla (litros) o unidades.",
 
-  parameters: {
+  inputSchema: {
     type: "object",
     properties: {
       store_id: {
@@ -34,26 +31,26 @@ export default {
     required: [],
   },
 
-  execute: async ({ store_id }: { store_id?: string }) => {
-    // Traer todos los items con min_stock configurado (> 0)
-    let query = supabase
-      .from("inventory_items")
-      .select("id, name, stock, min_stock, unit_of_measure, is_mixture, store_id, stores(name)")
-      .not("min_stock", "is", null)
-      .gt("min_stock", 0); // Solo los que tienen umbral configurado
+  async execute(input) {
+    const { store_id } = input as { store_id?: string };
+    const supabase = getSupabase();
 
-    if (store_id) {
-      query = query.eq("store_id", store_id);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
+    // Traer todos los items con min_stock configurado (> 0).
+    // select("*"): la columna de unidad figura como `unit` en los tipos y como
+    // `unit_of_measure` en las migraciones; así no falla con ninguna de las dos.
+    const data = await fetchAll((from, to) => {
+      let query = supabase
+        .from("inventory_items")
+        .select("*, stores(name)")
+        .gt("min_stock", 0);
+      if (store_id) query = query.eq("store_id", store_id);
+      return query.order("id").range(from, to);
+    }).catch((error: Error) => {
       throw new Error(`Error consultando inventory_items: ${error.message}`);
-    }
+    });
 
     // Filtrar en memoria: stock <= min_stock
-    const lowStockItems = (data ?? []).filter(
+    const lowStockItems = data.filter(
       (item) => Number(item.stock) <= Number(item.min_stock ?? 0)
     );
 
@@ -71,7 +68,7 @@ export default {
     const items = lowStockItems.map((item) => {
       const store = item.stores as Record<string, unknown> | null;
       const isMixture = Boolean(item.is_mixture);
-      const unit = item.unit_of_measure ?? (isMixture ? "mL" : "uds");
+      const unit = item.unit ?? item.unit_of_measure ?? (isMixture ? "mL" : "uds");
 
       // Las mezclas se miden en mL, convertir a litros para legibilidad
       const stockDisplay = isMixture
@@ -101,4 +98,4 @@ export default {
       }),
     };
   },
-};
+});

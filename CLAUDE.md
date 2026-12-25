@@ -4,7 +4,7 @@ This file provides guidance to any AI agent working on the **Pekao Granizados PO
 
 ## Project Overview
 Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system built with:
-- **Frontend**: React 18 + TypeScript + Vite 5 + Tailwind 3 + shadcn/Radix + Lucide Icons
+- **Frontend**: React 19 + TypeScript + Vite 5 + Tailwind 3 + shadcn/Radix + Lucide Icons
 - **Backend**: Supabase (PostgreSQL, Auth, RLS, Edge Functions)
 - **State Management**: React Query (server state), Zustand (`src/store/`), React Context (`src/context/`)
 - **Offline**: PWA (`src/sw.ts`, `vite-plugin-pwa`), `idb`, `src/lib/OfflineService.ts`
@@ -15,7 +15,7 @@ Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system 
 - Dev: `npm run dev` (staging: `npm run dev:staging`)
 - Build: `npm run build` (staging: `npm run build:staging`)
 - Lint: `npm run lint`
-- Unit tests: `npm test` (single run: `npx vitest --run`), coverage: `npm run test:coverage`
+- Unit tests: `npm test` (single run: `npx vitest --run`); `npm run test:coverage` needs `@vitest/coverage-v8`, not in `package.json`
 - E2E: `npm run test:e2e` (needs `TEST_EMAIL` / `TEST_PASSWORD`)
 - Staging DB: `npm run staging:migrate | staging:rebuild | staging:test`
 
@@ -25,7 +25,7 @@ Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system 
 - **Security**: EVERY table must have RLS enabled. Policy columns MUST be indexed.
 - **Components**: Many small files > few large files. Max 400 lines per component.
 - **Business logic in Postgres**: sales, stock and cancellations go through RPCs
-  (`process_sale_with_stock`, `cancel_sale_restore_stock`, `get_digital_menu`). Call the RPC; do not
+  (`process_sale`, `cancel_sale_with_stock_restore`, `get_digital_menu`). Call the RPC; do not
   replicate stock math in the client.
 - **Testing**: Vitest + Testing Library; tests sit next to the code (`*.test.ts`) or in `__tests__/`.
   Coverage target is 80%, currently far below; add tests with every change.
@@ -36,7 +36,7 @@ Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system 
 - `src/hooks/`: one data hook per domain (`usePOS`, `useInventory`, `useSales`…)
 - `src/lib/`, `src/utils/`: pricing, currency, inventory sync, rate limiting
 - `src/config/navConfig.ts`: sidebar navigation; register new pages here and in `src/App.tsx`
-- `supabase/functions/`: `delete-user`, `update-user`, `retention-cron`, `wompi-webhook`
+- `supabase/functions/`: `delete-user`, `update-user`, `retention-cron`, `wompi-webhook` (shared rules in `_shared/`)
 - `api/`: serverless endpoints (`chat.ts`, `extract-menu.ts`)
 - `scripts/`: staging migration and rebuild tooling
 - `e2e/`: Playwright specs
@@ -59,17 +59,11 @@ Pekao Granizados is a high-performance Point of Sale (POS) and Inventory system 
   - `database-migrations`: Migration workflows.
 
 ## Development Workflow
-1.  **Plan**: Use `/plan` or the `planner` agent.
+1.  **Plan**: Use the `planner` agent.
 2.  **Schema**: Create migration in `supabase/migrations/`.
 3.  **Review**: Use `database-reviewer` for SQL.
 4.  **Implement**: Follow `frontend-patterns`.
-5.  **Verify**: Ensure RLS is active and types are strict; run `npm run lint` and `npm test`.
-
-## Key Files
-- `src/pages/POS.tsx`: Main sales interface.
-- `src/pages/Dashboard.tsx`: Administrative overview.
-- `src/pages/Inventory.tsx`: Stock management.
-- `supabase/migrations/`: Database source of truth.
+5.  **Verify**: Ensure RLS is active and types check (`strict` is off in `tsconfig.app.json`); run `npm run lint` and `npm test`.
 
 <!-- ASTRYX:START -->
 Astryx v0.7.15 · 174 components

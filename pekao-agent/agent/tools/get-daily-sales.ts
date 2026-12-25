@@ -6,42 +6,16 @@
  * Agrupa por sucursal e incluye: total de ingresos, número de órdenes,
  * ticket promedio y los 3 productos más vendidos.
  */
-import { createClient } from "@supabase/supabase-js";
+import { defineTool } from "eve/tools";
+import { getDayRange } from "../lib/bogota";
+import { fetchAll } from "../lib/paginate";
+import { getSupabase } from "../lib/supabase";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-function getYesterdayRange(timezone = "America/Bogota") {
-  const now = new Date(
-    new Date().toLocaleString("en-US", { timeZone: timezone })
-  );
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  yesterday.setHours(0, 0, 0, 0);
-
-  const end = new Date(yesterday);
-  end.setHours(23, 59, 59, 999);
-
-  return {
-    start: yesterday.toISOString(),
-    end: end.toISOString(),
-    label: yesterday.toLocaleDateString("es-CO", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      timeZone: timezone,
-    }),
-  };
-}
-
-export default {
+export default defineTool({
   description:
     "Genera el resumen de ventas del día anterior por sucursal: ingresos totales, número de órdenes, ticket promedio y top 3 productos más vendidos.",
 
-  parameters: {
+  inputSchema: {
     type: "object",
     properties: {
       store_id: {
@@ -58,59 +32,26 @@ export default {
     required: [],
   },
 
-  execute: async ({
-    store_id,
-    date_override,
-  }: {
-    store_id?: string;
-    date_override?: string;
-  }) => {
-    let range: { start: string; end: string; label: string };
-
-    if (date_override) {
-      const d = new Date(date_override + "T00:00:00-05:00");
-      const end = new Date(date_override + "T23:59:59-05:00");
-      range = {
-        start: d.toISOString(),
-        end: end.toISOString(),
-        label: d.toLocaleDateString("es-CO", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }),
-      };
-    } else {
-      range = getYesterdayRange();
-    }
+  async execute(input) {
+    const { store_id, date_override } = input as { store_id?: string; date_override?: string };
+    const range = getDayRange(date_override);
+    const supabase = getSupabase();
 
     // Consulta de órdenes completadas
-    let ordersQuery = supabase
-      .from("orders")
-      .select(
-        `
-        id,
-        total,
-        store_id,
-        stores ( name ),
-        order_items ( qty, name, price )
-      `
-      )
-      .eq("status", "completed")
-      .gte("created_at", range.start)
-      .lte("created_at", range.end);
-
-    if (store_id) {
-      ordersQuery = ordersQuery.eq("store_id", store_id);
-    }
-
-    const { data: orders, error } = await ordersQuery;
-
-    if (error) {
+    const orders = await fetchAll((from, to) => {
+      let query = supabase
+        .from("orders")
+        .select("id, total, store_id, stores ( name ), order_items ( qty, name, price )")
+        .eq("status", "completed")
+        .gte("created_at", range.start)
+        .lt("created_at", range.end);
+      if (store_id) query = query.eq("store_id", store_id);
+      return query.order("id").range(from, to);
+    }).catch((error: Error) => {
       throw new Error(`Error consultando ventas: ${error.message}`);
-    }
+    });
 
-    if (!orders || orders.length === 0) {
+    if (orders.length === 0) {
       return {
         hasSales: false,
         date: range.label,
@@ -130,7 +71,7 @@ export default {
     const productCounts: Record<string, { name: string; qty: number }> = {};
 
     for (const order of orders) {
-      const store = order.stores as Record<string, unknown> | null;
+      const store = order.stores as unknown as Record<string, unknown> | null;
       const storeName = (store?.name as string) ?? "Sin sucursal";
       const sid = order.store_id as string;
 
@@ -178,4 +119,4 @@ export default {
       }),
     };
   },
-};
+});

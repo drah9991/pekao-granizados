@@ -1,22 +1,14 @@
 /**
- * Schedule: daily-report
- *
- * Se ejecuta automáticamente todos los días a las 8:00 AM (hora Colombia, UTC-5).
- * El agente corre el flujo completo: consulta ventas de ayer → formatea → entrega.
- *
- * Cron expression: "0 13 * * *"  (8 AM UTC-5 = 13:00 UTC)
+ * Schedule: daily-report — 8:00 AM hora Colombia.
+ * Consulta ventas de ayer → formatea → entrega.
  */
-import { defineSchedule } from "eve";
+import { defineSchedule } from "eve/schedules";
 
 export default defineSchedule({
-  cron: "0 13 * * *", // 8:00 AM America/Bogota (UTC-5 → 13:00 UTC)
-  description: "Reporte diario de ventas del día anterior por sucursal",
+  cron: "0 8 * * *",
+  timezone: "America/Bogota",
 
-  /**
-   * El prompt que el agente ejecutará de forma autónoma en este horario.
-   * Eve convierte esto en una conversación completa con acceso a todas las tools.
-   */
-  prompt: `
+  content: `
 Genera y entrega el reporte de ventas del día anterior siguiendo estos pasos:
 
 1. Llama a "get-daily-sales" sin parámetros para obtener el resumen consolidado de todas las sucursales.

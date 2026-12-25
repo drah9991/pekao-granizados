@@ -9,11 +9,14 @@
  * "Webhooks > Custom webhook" como trigger.
  */
 
-export default {
+import { defineTool } from "eve/tools";
+import { postWebhook } from "../lib/webhook";
+
+export default defineTool({
   description:
     "Envía una notificación estructurada al webhook de Make.com para que sea distribuida por el canal configurado (WhatsApp, Telegram, email, etc.).",
 
-  parameters: {
+  inputSchema: {
     type: "object",
     properties: {
       type: {
@@ -38,24 +41,13 @@ export default {
     required: ["type", "title", "body"],
   },
 
-  execute: async ({
-    type,
-    title,
-    body,
-    urgent = false,
-  }: {
-    type: "inventory_alert" | "daily_report" | "info";
-    title: string;
-    body: string;
-    urgent?: boolean;
-  }) => {
-    const webhookUrl = process.env.NOTIFY_WEBHOOK_URL;
-
-    if (!webhookUrl) {
-      throw new Error(
-        "NOTIFY_WEBHOOK_URL no está configurada. Agrega la URL del webhook de Make.com al archivo .env"
-      );
-    }
+  async execute(input) {
+    const { type, title, body, urgent = false } = input as {
+      type: "inventory_alert" | "daily_report" | "info";
+      title: string;
+      body: string;
+      urgent?: boolean;
+    };
 
     // Payload estructurado para Make.com
     // En Make.com puedes usar {{body.type}}, {{body.title}}, {{body.body}}, etc.
@@ -77,19 +69,7 @@ export default {
       },
     };
 
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    // Make.com responde con "Accepted" (200) o un objeto de error
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Make.com webhook respondió con error ${response.status}: ${errorText}`
-      );
-    }
+    await postWebhook(process.env.NOTIFY_WEBHOOK_URL, payload);
 
     return {
       success: true,
@@ -101,4 +81,4 @@ export default {
       }),
     };
   },
-};
+});

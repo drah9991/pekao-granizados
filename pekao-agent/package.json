@@ -7,11 +7,15 @@
   "scripts": {
     "dev": "eve dev",
     "build": "eve build",
-    "start": "eve start"
+    "start": "eve start",
+    "test": "bun test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "eve": "latest"
+    "eve": "1.27.0"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "devDependencies": {
     "typescript": "^5.0.0"
