@@ -13,11 +13,13 @@ export interface MovementDraft {
   addedItems: AddedItem[];
   totalPagado: string;
   saleDeCaja: boolean;
+  /** Total de los ítems ya guardados de un movimiento que falló a la mitad. */
+  registeredTotal: number;
 }
 
 /** Solo fecha y tipo (vienen por defecto) no cuentan como algo escrito. */
 const hasContent = (d: MovementDraft) =>
-  d.addedItems.length > 0 || d.saleDeCaja || [d.facturaNo, d.nota, d.proveedor, d.itemQty, d.itemTotal, d.totalPagado].some(Boolean);
+  d.addedItems.length > 0 || d.saleDeCaja || d.registeredTotal > 0 || [d.selectedProductForItem, d.facturaNo, d.nota, d.proveedor, d.itemQty, d.itemTotal, d.totalPagado].some(Boolean);
 
 const read = (key: string): (MovementDraft & { savedAt: string }) | null => {
   try {

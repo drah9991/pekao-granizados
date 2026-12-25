@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { HStack } from "@astryxdesign/core/HStack";
 import { useAuth } from "@/context/AuthContext";
 import { canAddStock, isStockIncreaseMovement, STOCK_INCREASE_DENIED_MESSAGE } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
@@ -126,7 +127,7 @@ export function MovementFormDialog({
 
         <div className="py-4 space-y-6">
           {draftSavedAt && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
+            <HStack wrap="wrap" vAlign="center" justify="between" gap={2} className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
               <span>
                 Borrador de {user?.name || "tu usuario"}, guardado el{" "}
                 {new Date(draftSavedAt).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" })}
@@ -141,7 +142,7 @@ export function MovementFormDialog({
               >
                 Descartar
               </Button>
-            </div>
+            </HStack>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

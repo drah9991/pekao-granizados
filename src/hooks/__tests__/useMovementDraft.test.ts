@@ -5,7 +5,7 @@ import { useMovementDraft, type MovementDraft } from "@/hooks/useMovementDraft";
 
 const empty: MovementDraft = {
   fecha: "2026-12-24", tipo: "Entrada - Compra", facturaNo: "", nota: "", proveedor: "",
-  selectedProductForItem: "", itemQty: "", itemTotal: "", addedItems: [], totalPagado: "", saleDeCaja: false,
+  selectedProductForItem: "", itemQty: "", itemTotal: "", addedItems: [], totalPagado: "", saleDeCaja: false, registeredTotal: 0,
 };
 
 function setup(userId: string) {
@@ -54,6 +54,14 @@ describe("useMovementDraft", () => {
 
     expect(hook.result.current.savedAt).toBeNull();
     expect(localStorage.length).toBe(0);
+  });
+
+  it("guarda el borrador aunque solo se haya elegido el producto", () => {
+    const hook = setup("ana");
+    act(() => hook.result.current.setDraft({ ...empty, selectedProductForItem: "p1" }));
+    hook.unmount();
+
+    expect(setup("ana").result.current.draft.selectedProductForItem).toBe("p1");
   });
 
   it("no guarda un formulario sin datos", () => {

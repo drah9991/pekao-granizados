@@ -90,11 +90,12 @@ export function useInventory() {
   const [totalPagado, setTotalPagado] = useState("");
   const [saleDeCaja, setSaleDeCaja] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [registeredTotal, setRegisteredTotal] = useState(0);
 
   const { savedAt: draftSavedAt, discard: discardDraft } = useMovementDraft(
     user?.id,
     storeId,
-    { fecha, tipo, facturaNo, nota, proveedor, selectedProductForItem, itemQty, itemTotal, addedItems, totalPagado, saleDeCaja },
+    { fecha, tipo, facturaNo, nota, proveedor, selectedProductForItem, itemQty, itemTotal, addedItems, totalPagado, saleDeCaja, registeredTotal },
     (draft) => {
       setFecha(draft?.fecha ?? new Date().toISOString().split('T')[0]);
       setTipo(draft?.tipo ?? "Entrada - Compra");
@@ -107,6 +108,7 @@ export function useInventory() {
       setAddedItems(draft?.addedItems ?? []);
       setTotalPagado(draft?.totalPagado ?? "");
       setSaleDeCaja(draft?.saleDeCaja ?? false);
+      setRegisteredTotal(draft?.registeredTotal ?? 0);
     },
   );
 
@@ -270,7 +272,8 @@ export function useInventory() {
   };
 
   // Calculate Total of purchase items in dialog
-  const calculatedPurchaseTotal = addedItems.reduce((acc, curr) => acc + curr.total, 0);
+  // Incluye lo ya guardado: si no, un reintento registraría el gasto y el "debe" por menos.
+  const calculatedPurchaseTotal = registeredTotal + addedItems.reduce((acc, curr) => acc + curr.total, 0);
   const calculatedDebe = Math.max(0, calculatedPurchaseTotal - (Number(totalPagado) || 0));
 
   // Save Movement
@@ -343,6 +346,7 @@ export function useInventory() {
         }
 
         // Ya registrado: sale de la lista (y del borrador) para que un reintento no lo duplique.
+        setRegisteredTotal(prev => prev + item.total);
         setAddedItems(prev => prev.filter(pending => pending !== item));
       }
 
@@ -374,6 +378,10 @@ export function useInventory() {
       setProveedor("");
       setTotalPagado("");
       setSaleDeCaja(false);
+      setRegisteredTotal(0);
+      setSelectedProductForItem("");
+      setItemQty("");
+      setItemTotal("");
       fetchData();
     } catch (err: any) {
       console.error("Error registering movement:", err);
