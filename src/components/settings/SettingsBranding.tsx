@@ -143,7 +143,7 @@ export default function SettingsBranding({ className }: SettingsBrandingProps) {
           config: {
             ...currentConfig,
             branding: {
-              ...(currentConfig.branding as Record<string, any>),
+              ...(currentConfig.branding as Record<string, unknown>),
               logo_url: logoUrl,
               primary_color: primaryColor,
               border_color: borderColor,

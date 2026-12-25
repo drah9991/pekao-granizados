@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo que permite actualizar configuraciones globales del sistema.
  * En un futuro llamará al RPC `update_settings` (por definir).
  */
-export function SettingsNode({ data }: any) {
+export function SettingsNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Configuración';
   const description = data?.description || 'Actualizar ajustes del sistema';
 

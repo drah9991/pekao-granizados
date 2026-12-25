@@ -196,8 +196,8 @@ export default function ProductGridDisplay({
                               toast.success("Imagen actualizada", { id: toastId });
                               // Forzar recarga sutil (en React real esto se haría vía mutación de SWR/React Query, esto recarga si es necesario o confía en real-time)
                               setTimeout(() => window.location.reload(), 1000);
-                            } catch(err: any) {
-                              toast.error(`Error: ${err.message || "al subir la imagen"}`, { id: toastId });
+                            } catch(err) {
+                              toast.error(`Error: ${(err as { message?: string; code?: string; details?: string }).message || "al subir la imagen"}`, { id: toastId });
                               console.error(err);
                             }
                           }}

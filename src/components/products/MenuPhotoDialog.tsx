@@ -93,7 +93,7 @@ export default function MenuPhotoDialog({
     }
   };
 
-  const handleProductChange = (index: number, key: keyof ExtractedProduct, value: any) => {
+  const handleProductChange = (index: number, key: keyof ExtractedProduct, value: ExtractedProduct[keyof ExtractedProduct]) => {
     setExtractedProducts(prev => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [key]: value };
@@ -327,7 +327,7 @@ export default function MenuPhotoDialog({
           <Button
             type="button"
             variant="outline"
-            onClick={step === 1 ? onClose : () => setStep((prev) => (prev - 1) as any)}
+            onClick={step === 1 ? onClose : () => setStep((prev) => (prev - 1) as 1 | 2 | 3)}
             disabled={isAnalyzing || isCreating}
             className="flex-1 h-11 text-xs font-black uppercase tracking-widest rounded-xl dialog-cyberpunk-close-btn border-red-500/20 text-red-500 hover:text-white hover:bg-red-500/10 cursor-pointer"
           >

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo para generar reportes del sistema.
  * Llamará al RPC `generate_report` (pendiente de implementación).
  */
-export function ReportNode({ data }: any) {
+export function ReportNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Reportes';
   const description = data?.description || 'Generar reportes del sistema';
 

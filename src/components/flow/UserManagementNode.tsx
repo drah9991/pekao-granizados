@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo para gestionar usuarios y roles.
  * Llamará al RPC `manage_user` (pendiente de implementación).
  */
-export function UserManagementNode({ data }: any) {
+export function UserManagementNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Gestión de Usuarios';
   const description = data?.description || 'Crear, editar y asignar roles';
 

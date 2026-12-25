@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo para auditoría del sistema.
  * Llamará al RPC `log_audit` (pendiente de implementación).
  */
-export function AuditNode({ data }: any) {
+export function AuditNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Auditoría';
   const description = data?.description || 'Registrar eventos de auditoría';
 

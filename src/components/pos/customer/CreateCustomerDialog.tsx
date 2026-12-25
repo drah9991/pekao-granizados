@@ -43,9 +43,10 @@ export function CreateCustomerDialog({ isOpen, onOpenChange, onCreated }: Create
   };
 
   const handleSave = async () => {
-    setIsNameMissing(!form.name.trim());
+    const nameMissing = !form.name.trim();
+    setIsNameMissing(nameMissing);
     setIsConsentMissing(!form.consentHabeasData);
-    if (!form.name.trim() || !form.consentHabeasData) return;
+    if (nameMissing || !form.consentHabeasData) return;
     setIsCreating(true);
     try {
       const customer = await createCustomer(form, storeId);

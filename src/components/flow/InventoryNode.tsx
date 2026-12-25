@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo para actualizar el inventario o registrar una transferencia de insumos.
  * Actualmente muestra un placeholder y llama al RPC `update_stock` (a implementar).
  */
-export function InventoryNode({ data }: any) {
+export function InventoryNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Inventario';
   const description = data?.description || 'Actualizar stock';
 

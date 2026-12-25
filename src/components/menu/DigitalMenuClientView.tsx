@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { MenuCategory } from "@/lib/digitalMenu";
 import { Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OasisMenuHeader } from "@/components/menu/OasisMenuHeader";
@@ -14,7 +15,7 @@ interface DigitalMenuClientViewProps {
   storesList: { id: string; name: string }[];
   effectiveStoreId: string | undefined | null;
   onStoreChange: (newStoreId: string) => void;
-  categories: any[];
+  categories: MenuCategory[];
   loading: boolean;
 }
 

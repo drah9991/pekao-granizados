@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Generic placeholder node for future flows.
  * You can rename the node type and edit its data later.
  */
-export function PlaceholderNode({ data }: any) {
+export function PlaceholderNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Placeholder';
   const description = data?.description || 'Future flow node';
 

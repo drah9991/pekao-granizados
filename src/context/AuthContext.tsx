@@ -66,6 +66,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const fetchProfileAndRole = async (userId: string) => {
+    // Falló la red al recargar a quien ya estaba dentro: se conserva lo que había.
+    const isOfflineRefresh = (error: unknown, prev: { user: { id: string } | null }) =>
+      isNetworkError(error) && prev.user?.id === userId;
+
     const { data: profile, error: profileError } = await withNetworkRetry(() =>
       supabase
         .from('profiles')
@@ -94,7 +98,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (isMounted.current) {
         // Sin conexión, quien ya estaba dentro sigue dentro: se conserva su perfil.
         setAuthState(prev =>
-          isNetworkError(profileError) && prev.user?.id === userId
+          isOfflineRefresh(profileError, prev)
             ? prev
             : { ...prev, user: null, userRole: null, storeId: null, storeName: null },
         );
@@ -146,7 +150,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setAuthState(prev => ({
         ...prev,
         user: profile,
-        userRole: isNetworkError(roleError) && prev.user?.id === userId ? prev.userRole : (roleData?.role as AppRole) || null,
+        userRole: isOfflineRefresh(roleError, prev) ? prev.userRole : (roleData?.role as AppRole) || null,
         storeId: profile.store_id,
         storeName,
         subscriptionStatus: subscriptionStatus as any,

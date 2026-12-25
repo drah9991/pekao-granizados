@@ -1,11 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { MenuCategory } from "@/lib/digitalMenu";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 
 interface DigitalMenuProductsTabProps {
-  categories: any[];
+  categories: MenuCategory[];
   collapsedCategories: Record<string, boolean>;
   setCollapsedCategories: Dispatch<SetStateAction<Record<string, boolean>>>;
   toggleProductVisibility: (productId: string, currentlyPublic: boolean) => void;

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json, Tables } from "@/integrations/supabase/types";
+import type { ProductFormData } from "@/components/products/ProductFormDialog";
 
 export interface ComboProduct {
   id: string;
@@ -14,6 +16,10 @@ export interface ComboOption {
   selectable: boolean;
   hide_quantity: boolean;
 }
+
+export type ComboCandidate = Pick<Tables<"products">, "id" | "name" | "price" | "type" | "category">;
+
+type StoredCombo = { options?: ComboOption[]; show_details_in_reports?: boolean };
 
 interface ComboFormData {
   type: string;
@@ -33,12 +39,12 @@ interface ComboFormData {
 export function useProductComboOptions(
   isOpen: boolean,
   formData: ComboFormData,
-  setFormData: (updater: (prev: any) => any) => void,
+  setFormData: (updater: (prev: ProductFormData) => ProductFormData) => void,
   storeId: string | null
 ) {
   const [comboOptions, setComboOptions] = useState<ComboOption[]>([]);
   const [showDetailsInReports, setShowDetailsInReports] = useState(false);
-  const [allProductsList, setAllProductsList] = useState<any[]>([]);
+  const [allProductsList, setAllProductsList] = useState<ComboCandidate[]>([]);
   const [searchQueries, setSearchQueries] = useState<Record<number, string>>({});
 
   // Load from recipe when open
@@ -47,9 +53,9 @@ export function useProductComboOptions(
       if (formData.type === "combo" && formData.recipe) {
         try {
           const comboData = typeof formData.recipe === 'string' ? JSON.parse(formData.recipe) : formData.recipe;
-          const parsedOptions = Array.isArray((comboData as any)?.options) ? (comboData as any).options : [];
+          const parsedOptions = Array.isArray((comboData as StoredCombo)?.options) ? (comboData as StoredCombo).options : [];
           setComboOptions(parsedOptions);
-          setShowDetailsInReports((comboData as any)?.show_details_in_reports || false);
+          setShowDetailsInReports((comboData as StoredCombo)?.show_details_in_reports || false);
         } catch (e) {
           console.error("Error parsing combo recipe:", e);
         }
@@ -85,7 +91,7 @@ export function useProductComboOptions(
       recipe: {
         options: newOptions,
         show_details_in_reports: newShowDetails
-      } as any
+      } as unknown as Json
     }));
   };
 

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo que valida o inicia un turno de caja.
  * Llamará al RPC `validate_turn` (a implementar).
  */
-export function TurnNode({ data }: any) {
+export function TurnNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Turno';
   const description = data?.description || 'Validar turno';
 

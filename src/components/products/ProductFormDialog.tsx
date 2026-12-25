@@ -23,56 +23,36 @@ type SkuAcronym = Tables<'sku_acronyms'>;
 // Entrada de variante guardada en products.variants (objeto JSON)
 type VariantEntry = { [key: string]: Json | undefined };
 
+export interface ProductFormData {
+  name: string;
+  sku: string;
+  description: string;
+  price: string;
+  cost: string;
+  active: boolean;
+  category: string;
+  category_id: string | null;
+  is_public: boolean;
+  images: string[];
+  variants: Json | null;
+  type: ProductType;
+  stock: string;
+  base_volume: string | number;
+  unit_measure: string;
+  recipe?: Json | null;
+  margin_target: string;
+  commission_rate: string;
+  supplier_name: string;
+  supplier_id: string | null;
+  is_starred: boolean;
+}
+
 interface ProductFormDialogProps {
   isOpen: boolean;
   onClose: () => void;
   editingProduct: Product | null;
-  formData: {
-    name: string;
-    sku: string;
-    description: string;
-    price: string;
-    cost: string;
-    active: boolean;
-    category: string;
-    category_id: string | null;
-    is_public: boolean;
-    images: string[];
-    variants: Json | null;
-    type: ProductType;
-    stock: string;
-    base_volume: string | number;
-    unit_measure: string;
-    recipe?: Json | null;
-    margin_target: string;
-    commission_rate: string;
-    supplier_name: string;
-    supplier_id: string | null;
-    is_starred: boolean;
-  };
-  setFormData: React.Dispatch<React.SetStateAction<{
-    name: string;
-    sku: string;
-    description: string;
-    price: string;
-    cost: string;
-    active: boolean;
-    category: string;
-    category_id: string | null;
-    is_public: boolean;
-    images: string[];
-    variants: Json | null;
-    type: ProductType;
-    stock: string;
-    base_volume: string | number;
-    unit_measure: string;
-    recipe?: Json | null;
-    margin_target: string;
-    commission_rate: string;
-    supplier_name: string;
-    supplier_id: string | null;
-    is_starred: boolean;
-  }>>;
+  formData: ProductFormData;
+  setFormData: React.Dispatch<React.SetStateAction<ProductFormData>>;
   onSave: () => void;
   isProcessing: boolean;
   productTypeOptions: { value: ProductType; label: string; icon: React.ElementType }[];
@@ -236,9 +216,9 @@ export default function ProductFormDialog({
 
       setFormData(prev => ({ ...prev, images: [publicUrl] }));
       toast.success("Imagen cargada correctamente");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error uploading image:", err);
-      toast.error(`Error al subir: ${err.message || "desconocido"}`);
+      toast.error(`Error al subir: ${(err as { message?: string; code?: string; details?: string }).message || "desconocido"}`);
     } finally {
       setIsUploading(false);
     }
