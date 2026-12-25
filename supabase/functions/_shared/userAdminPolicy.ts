@@ -30,6 +30,9 @@ export const FORBIDDEN_MESSAGES: Record<DeniedReason, string> = {
 
 const MANAGEMENT_ROLES = ["admin", "manager", "store_manager"];
 
+// Cuentas que solo un admin (o superadmin) puede tocar.
+const ADMIN_LEVEL_ROLES = ["admin", "owner"];
+
 const isSuperadmin = (user: ManagedUser): boolean =>
   user.isSuperadmin || user.roles.includes("super_admin");
 
@@ -43,7 +46,7 @@ export function canManageUser(
   if (!caller.roles.some((role) => MANAGEMENT_ROLES.includes(role))) return { allowed: false, reason: "no_role" };
   if (isSuperadmin(target)) return { allowed: false, reason: "privileged_target" };
   if (!caller.storeId || target.storeId !== caller.storeId) return { allowed: false, reason: "other_store" };
-  if (target.roles.includes("admin") && !caller.roles.includes("admin")) {
+  if (target.roles.some((role) => ADMIN_LEVEL_ROLES.includes(role)) && !caller.roles.includes("admin")) {
     return { allowed: false, reason: "privileged_target" };
   }
   return { allowed: true };

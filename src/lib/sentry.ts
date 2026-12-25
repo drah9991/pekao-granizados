@@ -5,6 +5,16 @@ type SentryModule = typeof import("@sentry/react");
 
 let sentryPromise: Promise<SentryModule | null> = Promise.resolve(null);
 
+// El login OAuth vuelve con los tokens en la URL (#access_token=...): no deben llegar a Sentry.
+export function scrubTokens<T>(payload: T): T {
+  return JSON.parse(
+    JSON.stringify(payload).replace(
+      /\b((?:access|refresh|provider|provider_refresh)_token=)[^&"\\\s]+/g,
+      "$1[filtrado]",
+    ),
+  );
+}
+
 export function initSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
 
@@ -37,8 +47,10 @@ export function initSentry() {
     beforeSend(event) {
       // Don't send events in development
       if (import.meta.env.DEV) return null;
-      return event;
+      return scrubTokens(event);
     },
+    beforeSendTransaction: (event) => scrubTokens(event),
+    beforeBreadcrumb: (breadcrumb) => scrubTokens(breadcrumb),
   });
 
   // Replay (~300 KB) se descarga del CDN de Sentry cuando el navegador está libre, no en el bundle.
