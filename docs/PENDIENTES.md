@@ -17,7 +17,7 @@ Estado al 2026-12-25: producción en `b0e403f`, `staging` en `b3f74ac`.
 - [x] Totales completos con más de 1000 filas (Reportes, Dashboard, Ventas).
 
 ## 2. Integrar análisis de seguridad en CI (`agente-ecc`)
-- [ ] Workflow CodeQL y Snyk fijado por SHA.
+- [x] Workflow CodeQL y Snyk fijado por SHA.
 - [ ] **(tú)** Si ECC Tools sigue sin publicar checks: darle "Checks: read and write".
 
 ## 3. Integrar correcciones de seguridad (`agente-seguridad`)
