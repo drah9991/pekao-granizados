@@ -40,7 +40,16 @@ export default function Inventory() {
               Gestión de Stock y Movimientos
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
+            {inv.draftSavedAt && (
+              <Button
+                variant="outline"
+                onClick={() => inv.setModalOpen(true)}
+                className="border-primary/40 text-primary font-black text-xs uppercase tracking-widest px-6 h-12 rounded-xl"
+              >
+                Continuar borrador ({inv.addedItems.length} ítems)
+              </Button>
+            )}
             <Button
               onClick={() => inv.setModalOpen(true)}
               className="bg-primary hover:bg-primary/90 text-white font-black text-xs uppercase tracking-widest px-6 h-12 rounded-xl"
@@ -117,6 +126,8 @@ export default function Inventory() {
           setSaleDeCaja={inv.setSaleDeCaja}
           isSaving={inv.isSaving}
           handleSaveMovement={inv.handleSaveMovement}
+          draftSavedAt={inv.draftSavedAt}
+          discardDraft={inv.discardDraft}
         />
       </div>
     </Layout>

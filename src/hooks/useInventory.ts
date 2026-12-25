@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useMovementDraft } from "@/hooks/useMovementDraft";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -89,6 +90,25 @@ export function useInventory() {
   const [totalPagado, setTotalPagado] = useState("");
   const [saleDeCaja, setSaleDeCaja] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const { savedAt: draftSavedAt, discard: discardDraft } = useMovementDraft(
+    user?.id,
+    storeId,
+    { fecha, tipo, facturaNo, nota, proveedor, selectedProductForItem, itemQty, itemTotal, addedItems, totalPagado, saleDeCaja },
+    (draft) => {
+      setFecha(draft?.fecha ?? new Date().toISOString().split('T')[0]);
+      setTipo(draft?.tipo ?? "Entrada - Compra");
+      setFacturaNo(draft?.facturaNo ?? "");
+      setNota(draft?.nota ?? "");
+      setProveedor(draft?.proveedor ?? "");
+      setSelectedProductForItem(draft?.selectedProductForItem ?? "");
+      setItemQty(draft?.itemQty ?? "");
+      setItemTotal(draft?.itemTotal ?? "");
+      setAddedItems(draft?.addedItems ?? []);
+      setTotalPagado(draft?.totalPagado ?? "");
+      setSaleDeCaja(draft?.saleDeCaja ?? false);
+    },
+  );
 
   // Fetch all initial data
   const fetchData = async () => {
@@ -321,6 +341,9 @@ export function useInventory() {
             if (insertErr) throw insertErr;
           }
         }
+
+        // Ya registrado: sale de la lista (y del borrador) para que un reintento no lo duplique.
+        setAddedItems(prev => prev.filter(pending => pending !== item));
       }
 
       // If saleDeCaja is checked and we have a cost, record cash register movement or expense
@@ -403,5 +426,7 @@ export function useInventory() {
     saleDeCaja, setSaleDeCaja,
     isSaving,
     handleSaveMovement,
+    draftSavedAt,
+    discardDraft,
   };
 }

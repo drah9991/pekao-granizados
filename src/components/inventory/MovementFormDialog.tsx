@@ -43,6 +43,8 @@ interface MovementFormDialogProps {
   setSaleDeCaja: (v: boolean) => void;
   isSaving: boolean;
   handleSaveMovement: () => void;
+  draftSavedAt: string | null;
+  discardDraft: () => void;
 }
 
 function getDisplayUnit(unit?: string | null): string {
@@ -90,8 +92,10 @@ export function MovementFormDialog({
   setSaleDeCaja,
   isSaving,
   handleSaveMovement,
+  draftSavedAt,
+  discardDraft,
 }: MovementFormDialogProps) {
-  const { userRole, isSuperAdmin } = useAuth();
+  const { userRole, isSuperAdmin, user } = useAuth();
   const canAdd = canAddStock({ userRole, isSuperAdmin });
 
   // Sin permiso para sumar, el tipo por defecto no puede ser una entrada.
@@ -121,6 +125,25 @@ export function MovementFormDialog({
         </DialogHeader>
 
         <div className="py-4 space-y-6">
+          {draftSavedAt && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
+              <span>
+                Borrador de {user?.name || "tu usuario"}, guardado el{" "}
+                {new Date(draftSavedAt).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" })}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (window.confirm("¿Descartar el borrador de este movimiento?")) discardDraft();
+                }}
+              >
+                Descartar
+              </Button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Fecha */}
             <div className="space-y-2">
