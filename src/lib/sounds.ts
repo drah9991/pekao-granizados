@@ -42,7 +42,10 @@ const getContext = () => {
 
 // El navegador solo deja sonar después de un gesto del usuario.
 if (typeof window !== "undefined") {
-  window.addEventListener("pointerdown", () => void getContext()?.resume(), { once: true });
+  window.addEventListener("pointerdown", () => setTimeout(() => void getContext()?.resume(), 100), {
+    once: true,
+    passive: true,
+  });
 }
 
 export function getSoundChoice(kind: CustomizableSound) {
