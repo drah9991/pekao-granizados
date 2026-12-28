@@ -15,6 +15,7 @@ import { usePosProducts, type PosProduct } from "@/hooks/usePosProducts";
 import type { Product } from "@/lib/pos-types";
 import { BoneyardSkeleton } from "@/components/ui/BoneyardSkeleton";
 import { CategoryTabs, PRODUCT_PANEL_ID } from "./product-grid/CategoryTabs";
+import { isMixtureProduct } from "@/lib/mixture";
 import { ProductCard } from "./product-grid/ProductCard";
 import { ALL_CATEGORIES, filterProducts } from "./product-grid/productFilter";
 
@@ -57,7 +58,11 @@ const ProductGrid = memo(function ProductGrid({ onProductSelect, searchRef, acti
   }, [activeCategoryIndex, categories]);
 
   const tracksMixture = useCallback(
-    (product: PosProduct) => categories.find((c) => c.code === (product.type || "other"))?.trackMixture ?? false,
+    (product: PosProduct) =>
+      isMixtureProduct(
+        product,
+        categories.map((c) => ({ code: c.code, track_mixture_inventory: c.trackMixture })),
+      ),
     [categories],
   );
 

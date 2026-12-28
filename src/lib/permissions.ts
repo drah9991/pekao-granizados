@@ -9,7 +9,7 @@ export interface PermissionSubject {
   isSuperAdmin: boolean;
 }
 
-/** Roles que pueden sumar cantidades al inventario (entradas, recargas, preparaciones). */
+/** Roles que pueden sumar cantidades al inventario (entradas, recargas). */
 const STOCK_INCREASE_ROLES = ["admin", "manager"];
 
 export function canAddStock({ userRole, isSuperAdmin }: PermissionSubject): boolean {

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 import { hasEnoughStock, hasEnoughStockForUpdate, applyPricingRules, resolveSize, calculateItemPrice } from "@/lib/pricing";
 import type { PricingRuleRow } from "@/integrations/supabase/types-extensions";
+import { isMixtureProduct } from "@/lib/mixture";
 
 const cleanCartItems = (cartItems: CartItem[]): CartItem[] => {
   return cartItems.filter(item => {
@@ -159,7 +160,7 @@ export const useCartStore = create<CartStoreState>()(
         console.log('[CartStore] Size resolved:', size?.name || 'none');
 
         // Stock validation using utility
-        if (!hasEnoughStock(product, cart, quantity, itemMultiplier, typeCfg)) {
+        if (!hasEnoughStock(product, cart, quantity, typeCfg)) {
           if (notifyCritical) notifyCritical(`No hay suficiente stock de ${product.name} disponible para ${quantity} porciones.`);
           return;
         }
@@ -174,7 +175,7 @@ export const useCartStore = create<CartStoreState>()(
           state.pricingRules as unknown as PricingRuleRow[]
         );
 
-        const trackMixture = Boolean(typeCfg?.track_mixture_inventory) || product.type === 'granizado' || product.category === 'Granizado';
+        const trackMixture = isMixtureProduct(product, typeCfg ? [typeCfg] : []);
 
         const isConfigurable = product.type !== 'sachet' && product.type !== 'sweet';
         const customizationId = (customized || isConfigurable) ? `${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}` : product.id;
@@ -234,8 +235,7 @@ export const useCartStore = create<CartStoreState>()(
           const newQuantity = item.quantity + delta;
           if (!hasEnoughStockForUpdate(item, cart, newQuantity)) {
             if (notifyCritical) {
-              const msg = item.isGranizado ? 'Límite de mezcla alcanzado para este sabor.' : `Límite de stock alcanzado (${item.maxStock})`;
-              notifyCritical(msg);
+              notifyCritical(`Límite de stock alcanzado (${item.maxStock})`);
             }
             return;
           }
@@ -277,6 +277,7 @@ export const useCartStore = create<CartStoreState>()(
               category: productCategory,
               base_volume: item.baseVolume,
               mixtureStock: item.mixtureStock,
+              tracksMixture: item.isGranizado,
               stock: item.maxStock,
               price: productPrice,
               name: item.name,
@@ -288,10 +289,9 @@ export const useCartStore = create<CartStoreState>()(
               mockProduct,
               state.cart.filter(i => i.id !== itemId),
               item.quantity,
-              size?.multiplier || 1,
               typeCfg
             )) {
-              if (notifyCritical) notifyCritical(`No hay suficiente mezcla disponible para este tamaño.`);
+              if (notifyCritical) notifyCritical(`No hay suficiente stock disponible para este cambio.`);
               return item;
             }
 

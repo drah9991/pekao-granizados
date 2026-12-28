@@ -48,22 +48,25 @@ describe("ProductGrid", () => {
     await renderGrid();
 
     expect(productButton(/fresa sl/i)).toBeInTheDocument();
-    // La grilla busca la configuración de la categoría por product.type (no por category_id), así
-    // que un granizado con type "granizado" muestra unidades, igual que antes de la migración.
-    expect(screen.getByText("4")).toBeInTheDocument();
+    // Fresa es de mezcla (categoría marcada): sin número de stock.
+    expect(screen.queryByText("4")).not.toBeInTheDocument();
     expect(screen.getByText("25")).toBeInTheDocument();
   });
 
-  it("shows liters when the product type maps to a mixture-tracked category", async () => {
-    usePosProducts.mockReturnValue({
-      products: [{ ...FRESA, type: "c-gra" as PosProduct["type"] }],
-      categories: CATEGORIES,
-      isOffline: false,
-      isLoading: false,
-    });
-    render(<ProductGrid onProductSelect={vi.fn()} />);
+  it("keeps a mixture product without stock available and addable", async () => {
+    const empty = { ...FRESA, type: "granizado" as const, category_id: null, category: null, stock: 0, mixtureStock: 0 };
+    usePosProducts.mockReturnValue({ products: [empty], categories: CATEGORIES, isOffline: false, isLoading: false });
+    const onProductSelect = vi.fn();
+    const user = userEvent.setup();
+    render(<ProductGrid onProductSelect={onProductSelect} />);
+    await screen.findByRole("tabpanel", {}, { timeout: 2000 });
 
-    expect(await screen.findByText("6.0L", {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Agotado")).not.toBeInTheDocument();
+    expect(screen.queryByText(/\dL$/)).not.toBeInTheDocument();
+    await user.click(productButton(/fresa sl/i));
+
+    expect(onProductSelect).toHaveBeenCalledWith(empty);
+    expect(toastError).not.toHaveBeenCalled();
   });
 
   it("adds a product to the order when tapped", async () => {

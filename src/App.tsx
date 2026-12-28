@@ -40,7 +40,6 @@ const Products = lazy(() => import("./pages/Products"));
 const Users = lazy(() => import("./pages/Users"));
 const Stores = lazy(() => import("./pages/Stores"));
 const Reports = lazy(() => import("./pages/Reports"));
-const Preparation = lazy(() => import("./pages/Preparation"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Units = lazy(() => import("./pages/Units"));
 const Suppliers = lazy(() => import("./pages/Suppliers"));
@@ -405,18 +404,6 @@ const App = () => {
                 }
               />
 
-              <Route
-                path="/preparation"
-                element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "cashier"]}>
-                    <ErrorBoundary fallbackTitle="Error en Preparación">
-                      <Suspense fallback={<PageLoader />}>
-                        <Preparation />
-                      </Suspense>
-                    </ErrorBoundary>
-                  </ProtectedRoute>
-                }
-              />
               <Route
                 path="/digital-menu"
                 element={

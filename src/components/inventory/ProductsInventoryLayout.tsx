@@ -8,7 +8,6 @@ import {
   History, 
   FileText, 
   Truck, 
-  Beaker, 
   Scale 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -23,7 +22,6 @@ export function ProductsInventoryLayout() {
     { name: 'Historial', icon: History, path: '/movements' },
     { name: 'Listado de Recetas', icon: FileText, path: '/catalog/inventory/recipes' },
     { name: 'Proveedores', icon: Truck, path: '/catalog/inventory/suppliers' },
-    { name: 'Ingredientes', icon: Beaker, path: '/preparation' },
     { name: 'Unidades', icon: Scale, path: '/catalog/inventory/units' },
   ];
 

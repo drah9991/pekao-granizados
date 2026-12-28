@@ -8,6 +8,7 @@ import {
   type MenuItem,
   type StockStatus,
 } from "@/lib/digitalMenu";
+import { isMixtureProduct } from "@/lib/mixture";
 
 export type { MenuCategory, MenuItem } from "@/lib/digitalMenu";
 
@@ -25,7 +26,7 @@ function readSavedOrder(): string | null {
 
 /**
  * Carta pública: la disponibilidad se calcula en el servidor (get_digital_menu),
- * así que anon nunca lee stock, recetas ni tanques directamente.
+ * así que anon nunca lee stock ni recetas directamente.
  */
 async function fetchPublicMenu(storeId: string): Promise<MenuCategory[]> {
   const { data, error } = await supabaseRpc<unknown>("get_digital_menu", { p_store_id: storeId });
@@ -35,7 +36,7 @@ async function fetchPublicMenu(storeId: string): Promise<MenuCategory[]> {
 
 /** Vista de administración: personal con sesión, incluye productos no públicos. */
 async function fetchAdminMenu(storeId: string): Promise<MenuCategory[]> {
-  const [{ data: configData }, { data: productsData }, { data: tanksData }, { data: stockData }] = await Promise.all([
+  const [{ data: configData }, { data: productsData }, { data: stockData }] = await Promise.all([
     supabase
       .from("product_types_config")
       .select("*")
@@ -57,7 +58,6 @@ async function fetchAdminMenu(storeId: string): Promise<MenuCategory[]> {
       `)
       .eq("active", true)
       .or(`store_id.eq.${storeId},store_id.is.null`),
-    supabase.from("machine_tanks").select("*").eq("store_id", storeId),
     supabase.from("store_stock").select("*").eq("store_id", storeId),
   ]);
 
@@ -82,16 +82,8 @@ async function fetchAdminMenu(storeId: string): Promise<MenuCategory[]> {
           }
         }
 
-        // Check if it relies on tanks (liquids)
-        if (cat.track_mixture_inventory) {
-          const relatedTanks = (tanksData || []).filter((t) => t.current_volume_ml <= 1000);
-          if (relatedTanks.length > 0) {
-            stock_status = "low_stock";
-          }
-          if (available_qty <= 0 && prodStock) {
-            stock_status = "out_of_stock";
-          }
-        } else {
+        const unlimited = isMixtureProduct(prod, [{ code: cat.code, track_mixture_inventory: cat.track_mixture_inventory }]);
+        if (!unlimited) {
           if (available_qty <= 0) stock_status = "out_of_stock";
           else if (available_qty <= min_qty) stock_status = "low_stock";
         }
@@ -101,6 +93,7 @@ async function fetchAdminMenu(storeId: string): Promise<MenuCategory[]> {
           stock_status,
           available_qty,
           min_qty,
+          unlimited,
         };
       });
 
@@ -143,7 +136,6 @@ export function useDigitalMenu(storeId: string | null, isAdminMode: boolean = fa
 
     // Subscribe to realtime changes (staff session only)
     const channel = supabase.channel('menu_realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'machine_tanks' }, fetchMenuData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'store_stock' }, fetchMenuData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, fetchMenuData)
       .subscribe();

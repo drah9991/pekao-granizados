@@ -18,13 +18,13 @@ export function useLowStockCount() {
       
       const { data, error } = await supabase
         .from("inventory_items")
-        .select("stock, min_stock")
+        .select("stock, min_stock, is_mixture")
         .eq("store_id", storeId)
         .not("min_stock", "is", null);
 
       if (error) throw error;
       
-      const lowStockItems = data?.filter(item => item.stock <= (item.min_stock || 0)) || [];
+      const lowStockItems = data?.filter(item => !item.is_mixture && item.stock <= (item.min_stock || 0)) || [];
       setCount(lowStockItems.length);
     } catch (err) {
       console.error("Error fetching low stock count:", err);

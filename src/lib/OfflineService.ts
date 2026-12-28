@@ -100,16 +100,6 @@ class OfflineService {
     }
   }
 
-  async saveTanks(tanks: Record<string, unknown>[]) {
-    const db = await this.db;
-    await db.put('sync_store', tanks, 'tanks-status');
-  }
-
-  async getTanks(): Promise<Record<string, unknown>[]> {
-    const db = await this.db;
-    return (await db.get('sync_store', 'tanks-status')) || [];
-  }
-
   /**
    * Cleanup periódico: elimina órdenes con más de 30 días de antigüedad
    */

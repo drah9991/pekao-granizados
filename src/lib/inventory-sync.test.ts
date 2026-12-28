@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculateOptimisticTanks, calculateOptimisticProducts } from "./inventory-sync-utils";
+import { calculateOptimisticProducts } from "./inventory-sync-utils";
 
 // Mock validation checking helper
 const isValidationError = (error: unknown): boolean => {
@@ -97,24 +97,9 @@ describe("Inventory Real-time Sync Tests", () => {
         }
       ];
 
-      const oldTanks = [
-        {
-          id: "tank-1",
-          store_id: "store-1",
-          name: "Fresa",
-          current_volume_ml: 10000,
-          max_capacity_ml: 12000,
-          percentage: 83.33,
-          inventory_item_id: "inv-item-fresa"
-        }
-      ];
-
       // Calculation: 1.0 * 4 * 1.5 * 29.57 * 2 = 354.84 ml
       const expectedDeduction = 1.0 * 4 * 1.5 * 29.57 * 2;
       const expectedVolume = 10000 - expectedDeduction; // 9645.16
-
-      const newTanks = calculateOptimisticTanks(cart, oldTanks, oldProducts);
-      expect(newTanks[0].current_volume_ml).toBeCloseTo(expectedVolume, 2);
 
       // Verify products cache also reflects the updated mixture stock
       const newProducts = calculateOptimisticProducts(cart, oldProducts);
@@ -161,8 +146,8 @@ describe("Inventory Real-time Sync Tests", () => {
       // Conversion factor: 29.57
       const restoredVolume = quantityRequired * baseVol * multiplier * 29.57 * cancelledQty; // 177.42 ml
       
-      const currentTankVolume = 9645.16;
-      const expectedNewVolume = currentTankVolume + restoredVolume; // 9822.58
+      const currentVolume = 9645.16;
+      const expectedNewVolume = currentVolume + restoredVolume; // 9822.58
       
       expect(expectedNewVolume).toBeCloseTo(9822.58, 2);
     });

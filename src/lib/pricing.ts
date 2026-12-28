@@ -6,6 +6,7 @@
 import type { CartItem, Product } from "@/lib/pos-types";
 import type { Tables } from "@/integrations/supabase/types";
 import type { PricingRuleRow } from "@/integrations/supabase/types-extensions";
+import { isMixtureProduct } from "@/lib/mixture";
 
 const OZ_TO_ML = 29.57;
 
@@ -14,71 +15,40 @@ const OZ_TO_ML = 29.57;
 // ============================================================
 
 /**
- * Checks whether there's enough mixture or unit stock to add a product to cart.
- * Returns `true` if there is enough stock, `false` if not.
+ * Checks whether there's enough unit stock to add a product to cart.
+ * Returns `true` if there is enough stock, `false` if not. Mixture products have no limit.
  */
 export function hasEnoughStock(
   product: Product,
   cart: CartItem[],
   quantity: number,
-  sizeMultiplier: number,
   typeConfig?: { track_mixture_inventory?: boolean } | null,
 ): boolean {
-  const trackMixture =
-    typeConfig?.track_mixture_inventory ||
-    product.type === "granizado" ||
-    product.category === "Granizado";
+  if (typeConfig?.track_mixture_inventory || isMixtureProduct(product)) return true;
+  if (product.stock === undefined) return true;
 
-  if (trackMixture && product.mixtureStock !== undefined && product.mixtureStock > 0) {
-    const baseVol = Number(product.base_volume) || 4;
-    const requestedMl = baseVol * sizeMultiplier * OZ_TO_ML * quantity;
-    const currentMlInCart = cart
-      .filter((i) => i.productId === product.id)
-      .reduce(
-        (sum, i) =>
-          sum + i.quantity * (i.baseVolume || 4) * (i.sizeMultiplier || 1) * OZ_TO_ML,
-        0,
-      );
-
-    if (currentMlInCart + requestedMl > product.mixtureStock) return false;
-  } else if (!trackMixture && product.stock !== undefined) {
-    const currentQty = cart.reduce(
-      (sum, i) => (i.productId === product.id ? sum + i.quantity : sum),
-      0,
-    );
-    if (currentQty + quantity > product.stock) return false;
-  }
-
-  return true;
+  const currentQty = cart.reduce(
+    (sum, i) => (i.productId === product.id ? sum + i.quantity : sum),
+    0,
+  );
+  return currentQty + quantity <= product.stock;
 }
 
 /**
- * Checks mixture stock during quantity update.
+ * Checks unit stock during quantity update.
  */
 export function hasEnoughStockForUpdate(
   item: CartItem,
   cart: CartItem[],
   newQuantity: number,
 ): boolean {
-  if (item.isGranizado && item.mixtureStock !== undefined && item.mixtureStock > 0) {
-    const currentMlTotal = cart
-      .filter((i) => i.productId === item.productId)
-      .reduce((sum, i) => {
-        const qty = i.id === item.id ? newQuantity : i.quantity;
-        return sum + qty * (i.baseVolume || 4) * (i.sizeMultiplier || 1) * OZ_TO_ML;
-      }, 0);
+  if (item.isGranizado || item.maxStock === undefined) return true;
 
-    if (currentMlTotal > item.mixtureStock) return false;
-  } else if (item.maxStock !== undefined) {
-    const currentTotal = cart.reduce((sum, i) => {
-      const qty = i.id === item.id ? newQuantity : i.quantity;
-      return i.productId === item.productId ? sum + qty : sum;
-    }, 0);
-
-    if (currentTotal > item.maxStock) return false;
-  }
-
-  return true;
+  const currentTotal = cart.reduce((sum, i) => {
+    const qty = i.id === item.id ? newQuantity : i.quantity;
+    return i.productId === item.productId ? sum + qty : sum;
+  }, 0);
+  return currentTotal <= item.maxStock;
 }
 
 // ============================================================

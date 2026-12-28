@@ -81,7 +81,7 @@ export function OasisMenuItem({ item, theme = 'classic' }: OasisMenuItemProps) {
                   ? "bg-amber-100 text-amber-800"
                   : "bg-emerald-100 text-emerald-800"
               )}>
-                {isOutOfStock ? "0 disp." : `${item.available_qty ?? 0} disp.`}
+                {item.unlimited ? "Disponible" : isOutOfStock ? "0 disp." : `${item.available_qty ?? 0} disp.`}
               </span>
             </div>
 
@@ -164,7 +164,7 @@ export function OasisMenuItem({ item, theme = 'classic' }: OasisMenuItemProps) {
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/20" 
                 : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
             )}>
-              {isOutOfStock ? "Agotado (0 disp.)" : `${item.available_qty ?? 0} disp.`}
+              {item.unlimited ? "Disponible" : isOutOfStock ? "Agotado (0 disp.)" : `${item.available_qty ?? 0} disp.`}
             </span>
           </div>
         </div>

@@ -30,7 +30,7 @@ describe("parsePublicMenu", () => {
         code: "granizado",
         label: "Granizados",
         emoji_icon: "🍧",
-        items: [{ ...validItem, stock_status: "low_stock" }],
+        items: [{ ...validItem, stock_status: "available", unlimited: true }],
       },
     ]);
   });
@@ -108,5 +108,19 @@ describe("sortByCategoryOrder", () => {
     sortByCategoryOrder(categories, JSON.stringify(["combo"]));
 
     expect(categories).toEqual(original);
+  });
+});
+
+describe("parsePublicMenu (mezclas)", () => {
+  const item = { id: "p1", name: "Fresa", price: 1000, available_qty: 0, stock_status: "out_of_stock" };
+
+  it("muestra los granizados siempre disponibles y deja igual el resto", () => {
+    const [granizados, dulces] = parsePublicMenu([
+      { code: "granizado", label: "Granizados", items: [item] },
+      { code: "sweet", label: "Dulces", items: [item] },
+    ]);
+    expect(granizados.items[0]).toMatchObject({ stock_status: "available", unlimited: true });
+    expect(dulces.items[0]).toMatchObject({ stock_status: "out_of_stock" });
+    expect(dulces.items[0].unlimited).toBeUndefined();
   });
 });

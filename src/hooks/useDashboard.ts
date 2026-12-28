@@ -141,7 +141,7 @@ export function useDashboard(storeId: string | null) {
     if (!rawData) return null;
     const transformed = transformDashboardData(rawData.orders, rawData.comparisonOrders, rawData.expenses);
     const lowStock = rawData.inventory.filter((item: Record<string, unknown>) => 
-      Number(item.stock) <= (Number(item.min_stock) || 0) || Boolean(item.is_mixture)
+      !item.is_mixture && Number(item.stock) <= (Number(item.min_stock) || 0)
     );
 
     return {

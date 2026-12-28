@@ -151,7 +151,7 @@ export default function ProductTypesMaster() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 border-b border-white/5 pb-10">
         <div>
           <h2 className="text-3xl font-black italic uppercase font-space-grotesk tracking-tight text-white leading-none">Tipos Operativos de Producto</h2>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 mt-1 italic leading-relaxed">Definición de recetas, modos de venta y control de tanques</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 mt-1 italic leading-relaxed">Definición de recetas, modos de venta y control de inventario</p>
         </div>
         <Button 
             onClick={() => handleOpenDialog()} 
@@ -336,7 +336,7 @@ export default function ProductTypesMaster() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
-                    { label: "TRACKING VOLUMÉTRICO", desc: "Usa tanques y litros", key: "track_mixture_inventory" },
+                    { label: "TRACKING VOLUMÉTRICO", desc: "Siempre disponible", key: "track_mixture_inventory" },
                     { label: "FÓRMULA OBLIGATORIA", desc: "Bloquea venta sin receta", key: "requires_recipe" },
                     { label: "MÓDULOS EXTRA", desc: "Permite Toppings/Sachets", key: "allow_toppings" },
                     { label: "ESTADO ACTIVO", desc: "Visibilidad en el sistema", key: "active" }

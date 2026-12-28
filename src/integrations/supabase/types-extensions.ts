@@ -89,18 +89,6 @@ export interface NotificationSettingsRow {
   updated_at: string | null;
 }
 
-export interface MixPreparationRow {
-  id: string;
-  inventory_item_id: string;
-  store_id: string;
-  liters: number;
-  ml_converted: number;
-  expected_cups: number;
-  notes: string | null;
-  created_by: string | null;
-  created_at: string | null;
-}
-
 export interface PricingRuleRow {
   id: string;
   store_id: string;
@@ -179,7 +167,6 @@ export const typedFrom = {
   chatbot_settings: () => supabase.from('chatbot_settings'),
   roles: () => supabase.from('roles'),
   notification_settings: () => supabase.from('notification_settings'),
-  mix_preparations: () => supabase.from('mix_preparations'),
   pricing_rules: () => supabase.from('pricing_rules'),
   product_types_config: () => supabase.from('product_types_config'),
   categories: () => supabase.from('categories'),

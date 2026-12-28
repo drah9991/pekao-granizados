@@ -41,7 +41,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AlertManager } from "./alerts/AlertManager";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useRealtimeAlerts } from "@/hooks/useRealtimeAlerts";
-import { TankLevelsList } from "@/components/pos/TankLevelIndicator";
 import { useFavoritesStore } from "@/store/useFavoritesStore";
 import { useLowStockCount } from "@/hooks/useLowStockCount";
 import { Badge } from "@/components/ui/badge";
@@ -330,10 +329,6 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                       Proveedores
                     </DropdownMenuItem>
                     
-                    <DropdownMenuItem onClick={() => navigate("/preparation")} className="text-xs font-bold py-2 px-2.5 rounded hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer">
-                      Ingredientes
-                    </DropdownMenuItem>
-
                     <DropdownMenuItem onClick={() => navigate("/catalog/inventory/units")} className="text-xs font-bold py-2 px-2.5 rounded hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer">
                       Unidades
                     </DropdownMenuItem>
@@ -667,9 +662,6 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                   })}
                 </div>
 
-                <div className="pt-2">
-                  <TankLevelsList />
-                </div>
               </nav>
 
               <div className="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]">

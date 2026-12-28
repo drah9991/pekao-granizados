@@ -46,7 +46,6 @@ export const navConfig: NavGroup[] = [
       { label: "Gastos", href: "/expenses", icon: CreditCard, roles: ["admin", "manager"] },
       { label: "Ventas", href: "/sales", icon: ReceiptText, roles: ["admin", "cashier", "manager"] },
       { label: "Pedidos Cancelados", href: "/sales/canceled", icon: XCircle, roles: ["admin", "cashier", "manager"] },
-      { label: "Preparación", href: "/preparation", icon: FlaskConical, roles: ["admin", "cashier", "manager"] },
       { label: "Facturas", href: "/invoices", icon: FileText, roles: ["admin", "cashier", "manager"] },
     ]
   },

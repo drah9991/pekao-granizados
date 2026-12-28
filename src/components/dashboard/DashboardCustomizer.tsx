@@ -18,7 +18,6 @@ export interface DashboardConfig {
   showStats: boolean;
   showChart: boolean;
   showPaymentMethods: boolean;
-  showMixtureStock: boolean;
   showPopularProducts: boolean;
   showRecentSales: boolean;
 }
@@ -27,7 +26,6 @@ export const defaultDashboardConfig: DashboardConfig = {
   showStats: true,
   showChart: true,
   showPaymentMethods: true,
-  showMixtureStock: true,
   showPopularProducts: true,
   showRecentSales: true,
 };
@@ -51,7 +49,6 @@ export default function DashboardCustomizer({ config, onChange, onSave, isSaving
     { key: "showStats", label: "Tarjetas de Resumen", description: "Ventas totales, pedidos y ticket promedio.", icon: Layout },
     { key: "showChart", label: "Gráfico de Tendencia", description: "Flujo de ventas por hora.", icon: Save },
     { key: "showPaymentMethods", label: "Métodos de Pago", description: "Distribución de ingresos por canal.", icon: Layout },
-    { key: "showMixtureStock", label: "Estado de Mezclas", description: "Niveles críticos de granizados.", icon: Layout },
     { key: "showPopularProducts", label: "Productos Populares", description: "Top 5 productos más vendidos.", icon: Layout },
     { key: "showRecentSales", label: "Ventas Recientes", description: "Últimas 5 transacciones en tiempo real.", icon: Layout },
   ];

@@ -17,6 +17,8 @@ export interface MenuItem {
   stock_status: StockStatus;
   available_qty: number;
   min_qty?: number;
+  /** Producto de mezcla: siempre disponible y sin cantidad. */
+  unlimited?: boolean;
 }
 
 export interface MenuCategory {
@@ -61,6 +63,12 @@ function parseMenuItem(raw: unknown): MenuItem | null {
   };
 }
 
+/** La RPC no dice qué categorías son de mezcla: aquí solo se reconoce granizado. */
+function withMixtureRule(code: string, label: string, items: MenuItem[]): MenuItem[] {
+  if (code !== "granizado" && !/^granizados?$/i.test(label.trim())) return items;
+  return items.map((item) => ({ ...item, stock_status: "available", unlimited: true }));
+}
+
 /**
  * Valida la respuesta de get_digital_menu. Descarta lo que no tenga la forma
  * esperada en lugar de romper la carta; devuelve solo categorías con productos.
@@ -79,7 +87,7 @@ export function parsePublicMenu(data: unknown): MenuCategory[] {
         code: raw.code,
         label: raw.label,
         emoji_icon: typeof raw.emoji_icon === "string" ? raw.emoji_icon : null,
-        items,
+        items: withMixtureRule(raw.code, raw.label, items),
       },
     ];
   });
