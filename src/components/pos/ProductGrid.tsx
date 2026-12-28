@@ -30,7 +30,6 @@ const ProductGrid = memo(function ProductGrid({ onProductSelect, searchRef, acti
   const { storeId } = useAuth();
   const { products, categories, isOffline, isLoading } = usePosProducts(storeId);
 
-  // Cambiarlo vuelve a montar el buscador vacío.
   const [searchReset, setSearchReset] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORIES);
@@ -72,7 +71,7 @@ const ProductGrid = memo(function ProductGrid({ onProductSelect, searchRef, acti
     <div className="products-panel flex-1 w-full min-h-0 overflow-y-auto bg-transparent animate-pro-in custom-scrollbar">
       <VStack gap={6} padding={4} minHeight="100%">
         <HStack gap={3} vAlign="center">
-          <ProductSearch key={searchReset} searchRef={searchRef} onSearch={applySearch} />
+          <ProductSearch resetSignal={searchReset} searchRef={searchRef} onSearch={applySearch} />
           {isOffline && <Token label="OFFLINE" color="orange" icon={<WifiOff size={14} />} />}
           <Kbd keys="mod+k" />
         </HStack>
