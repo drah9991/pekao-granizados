@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAlertStore } from '@/store/useAlertStore';
 import type { AlertSeverity } from '@/store/useAlertStore';
 import { toast as sonnerToast } from 'sonner';
+import { playSound } from '@/lib/sounds';
 
 export const useAlerts = () => {
   const addToast = useAlertStore((state) => state.addToast);
@@ -16,6 +17,8 @@ export const useAlerts = () => {
     const notify = (message: string, severity: AlertSeverity = 'INFO', duration?: number) => {
       // Add to our global state for queueing/persistence if needed
       addToast({ message, severity, duration });
+
+      playSound(severity === 'CRITICAL' ? 'error' : severity === 'WARNING' ? 'warning' : 'success');
 
       // Trigger sonner toast for immediate UI feedback
       switch (severity) {

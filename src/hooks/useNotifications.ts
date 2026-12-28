@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { typedFrom, type NotificationRow, type NotificationType, type NotificationPriority } from "@/integrations/supabase/types-extensions";
 import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
+import { playSound } from "@/lib/sounds";
 import { isMixtureNotification } from "@/lib/notificationItems";
 import { useAuth } from "@/context/AuthContext";
 
@@ -70,6 +71,7 @@ export const useNotifications = () => {
                     
                     // Show a toast for high priority notifications
                     if (newNotif.priority === 'high' || newNotif.priority === 'urgent') {
+                        playSound('warning');
                         toast(newNotif.title, {
                             description: newNotif.message,
                             duration: 5000,

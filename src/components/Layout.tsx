@@ -36,6 +36,8 @@ import { useTurn } from "@/hooks/useTurn";
 import { SidebarHeader } from "./SidebarHeader";
 import { ActiveShiftCard } from "./ActiveShiftCard";
 import { NotificationCenter } from "@/components/NotificationCenter";
+import { SoundToggle } from "@/components/SoundToggle";
+import { EventAlerts } from "@/components/EventAlerts";
 import { DesignInspector } from "@/components/DesignInspector";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertManager } from "./alerts/AlertManager";
@@ -568,7 +570,9 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
           {/* Notificaciones, Base de Datos y Tema */}
           <div className="flex items-center gap-2">
             <DesignInspector />
+            <SoundToggle />
             <NotificationCenter />
+            <EventAlerts />
             <DatabaseIndicator />
             <ThemeToggle />
           </div>
