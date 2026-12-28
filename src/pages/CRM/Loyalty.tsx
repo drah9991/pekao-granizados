@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { downloadFile, exportToCsv } from "@/lib/csv-utils";
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,28 +47,18 @@ export default function LoyaltyCRM() {
   };
 
   const exportToCSV = () => {
-    const headers = ['Nombre', 'Email', 'Teléfono', 'Compras', 'Total Gastado', 'Categoría', 'Última Compra'];
-    const csvContent = [
-      headers.join(','),
-      ...customers.map(c => [
-        `"${c.name}"`,
-        `"${c.email || ''}"`,
-        `"${c.phone || ''}"`,
-        c.purchaseCount,
-        c.totalSpent,
-        `"${c.category}"`,
-        `"${c.lastPurchase ? new Date(c.lastPurchase).toLocaleDateString() : 'N/A'}"`
-      ].join(','))
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", "pekao_loyalty_customers.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const csv = exportToCsv(
+      customers.map((c) => ({
+        Nombre: c.name,
+        Email: c.email || '',
+        'Teléfono': c.phone || '',
+        Compras: c.purchaseCount,
+        'Total Gastado': c.totalSpent,
+        'Categoría': c.category,
+        'Última Compra': c.lastPurchase ? new Date(c.lastPurchase).toLocaleDateString() : 'N/A',
+      })),
+    );
+    downloadFile('pekao_loyalty_customers.csv', `\uFEFF${csv}`, 'text/csv;charset=utf-8;');
     toast.success('Base de datos exportada con éxito');
   };
 

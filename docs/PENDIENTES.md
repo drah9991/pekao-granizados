@@ -3,7 +3,7 @@
 Se aplican de arriba abajo, una tanda a la vez, en `staging`. A producción solo con aprobación.
 Marcas: `[ ]` pendiente · `[x]` hecho · **(tú)** requiere una acción del dueño.
 
-Estado al 2026-12-25: producción en `b0e403f`, `staging` en `b3f74ac`.
+Estado al 2026-12-25: producción en `b0e403f`; `staging` va por delante (tandas 1 a 3).
 
 ## 0. Urgente en producción
 - [x] Protección de superadmin confirmada en producción (2026-12-25).
@@ -44,9 +44,17 @@ Estado al 2026-12-25: producción en `b0e403f`, `staging` en `b3f74ac`.
 - [ ] Teléfonos normalizados y sin duplicados.
 - [ ] Paginar Clientes y Fidelización.
 - [ ] Una sola definición de "ventas" (Dashboard y Ventas difieren en la propina).
-- [ ] CSV sin fórmulas también en Cancelaciones y Fidelización.
+- [x] CSV sin fórmulas también en Cancelaciones y Fidelización.
 - [ ] Tests de `OfflineService`; partir archivos de más de 400 líneas.
 - [ ] Lighthouse móvil del POS y Dashboard.
+
+## Ruta
+1. **Validar staging** **(tú)**: login, venta, cliente con consentimiento, productos, borrador, reportes, CSV.
+2. **Publicar** tandas 1 a 3 a producción (PR, con tu aprobación).
+3. **Claves** **(tú)**: rotar service_role y Anthropic.
+4. **Inventario**: conteo físico y corrección de stock negativo.
+5. **Dinero en el servidor** (tanda 4): precios y total, ingreso atómico, cierre de caja.
+6. Tandas 5 y 6.
 
 ## Validar en el celular (ya publicado)
 - [ ] **(tú)** Entrar y recargar varias veces sin que expulse.
