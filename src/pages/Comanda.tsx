@@ -12,6 +12,7 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import Layout from "@/components/Layout";
+import { SoundSettings } from "@/components/comanda/SoundSettings";
 import { playSound } from "@/lib/sounds";
 import { OrderCard, orderNumber } from "@/components/comanda/OrderCard";
 import { minutesSince, waitLabel } from "@/components/comanda/comandaTime";
@@ -43,7 +44,7 @@ export default function Comanda() {
       {
         onSuccess: () => {
           if (!deliver) return;
-          playSound("success");
+          playSound("delivery");
           toast.success(`Pedido #${orderNumber(order)} entregado`, {
             action: { label: "Deshacer", onClick: () => setDelivered.mutate({ orderId: order.id, delivered: false }) },
           });
@@ -61,6 +62,7 @@ export default function Comanda() {
         <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
           <Heading level={1}>Comandas</Heading>
           <HStack gap={2}>
+            <SoundSettings />
             <Button
               label="Pantalla completa"
               variant="secondary"

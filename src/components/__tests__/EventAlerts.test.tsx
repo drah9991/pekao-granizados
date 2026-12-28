@@ -6,8 +6,13 @@ import { isSoundOn, toggleSound } from "@/lib/sounds";
 
 const playSound = vi.hoisted(() => vi.fn());
 let onInsert: (payload: { new: unknown }) => void;
+const handlers: Record<string, typeof onInsert> = {};
 const channel = {
-  on: vi.fn((_e: string, _f: unknown, callback: typeof onInsert) => ((onInsert = callback), channel)),
+  on: vi.fn((_e: string, filter: { table: string }, callback: typeof onInsert) => {
+    handlers[filter.table] = callback;
+    onInsert = handlers.orders;
+    return channel;
+  }),
   subscribe: vi.fn(() => channel),
 };
 
@@ -36,6 +41,18 @@ describe("avisos de eventos", () => {
 
     act(() => onInsert(order("otro")));
     expect(playSound).toHaveBeenCalledWith("order");
+  });
+
+  it("la entrega de otra persona suena distinto al pedido", () => {
+    render(
+      <MemoryRouter initialEntries={["/pos"]}>
+        <EventAlerts />
+      </MemoryRouter>,
+    );
+    act(() => handlers.order_deliveries({ new: { order_id: "abc", delivered_by: "yo" } }));
+    expect(playSound).not.toHaveBeenCalled();
+    act(() => handlers.order_deliveries({ new: { order_id: "abc", delivered_by: "otro" } }));
+    expect(playSound).toHaveBeenCalledWith("delivery");
   });
 
   it("avisa al perder la conexión", () => {

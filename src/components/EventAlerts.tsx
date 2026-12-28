@@ -48,6 +48,16 @@ export function EventAlerts() {
           });
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "order_deliveries", filter: `store_id=eq.${storeId}` },
+        (payload) => {
+          const delivery = payload.new as { order_id: string; delivered_by: string };
+          if (delivery.delivered_by === userId) return;
+          playSound("delivery");
+          toast.success(`Pedido #${delivery.order_id.slice(0, 8).toUpperCase()} entregado`);
+        },
+      )
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
