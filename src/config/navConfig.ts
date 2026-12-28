@@ -28,7 +28,8 @@ import {
   Truck,
   XCircle,
   Gift,
-  Heart
+  Heart,
+  ClipboardCheck
 } from "lucide-react";
 import { NavGroup } from "@/types/navigation";
 
@@ -39,6 +40,7 @@ export const navConfig: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "cashier", "manager"] },
       { label: "POS", href: "/pos", icon: ShoppingCart, roles: ["admin", "cashier", "manager"] },
+      { label: "Comandas", href: "/comanda", icon: ClipboardCheck, roles: ["admin", "cashier", "manager"] },
       { label: "Menú Digital", href: "/digital-menu", icon: MonitorPlay, roles: ["admin", "cashier", "manager"] },
       { label: "Cuadre de Caja", href: "/cash-reconciliations", icon: Calculator, roles: ["admin", "cashier", "manager"] },
       { label: "Gastos", href: "/expenses", icon: CreditCard, roles: ["admin", "manager"] },

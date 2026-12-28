@@ -29,6 +29,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const POS = lazy(() => import("./pages/POS"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Sales = lazy(() => import("./pages/Sales"));
+const Comanda = lazy(() => import("./pages/Comanda"));
 const Invoices = lazy(() => import("./pages/Invoices"));
 const Movements = lazy(() => import("./pages/Movements"));
 const Customers = lazy(() => import("./pages/Customers"));
@@ -153,6 +154,18 @@ const App = () => {
                     <ErrorBoundary fallbackTitle="Error en Punto de Venta">
                       <Suspense fallback={<PageLoader />}>
                         <POS />
+                      </Suspense>
+                    </ErrorBoundary>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/comanda"
+                element={
+                  <ProtectedRoute requiredRole={["admin", "manager", "cashier"]}>
+                    <ErrorBoundary fallbackTitle="Error en Comandas">
+                      <Suspense fallback={<PageLoader />}>
+                        <Comanda />
                       </Suspense>
                     </ErrorBoundary>
                   </ProtectedRoute>

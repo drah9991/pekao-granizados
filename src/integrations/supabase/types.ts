@@ -701,6 +701,28 @@ export type Database = {
           },
         ]
       }
+      order_deliveries: {
+        Row: {
+          delivered_at: string
+          delivered_by: string
+          order_id: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivered_at?: string
+          delivered_by?: string
+          order_id: string
+          store_id: string
+        }
+        Update: {
+          delivered_at?: string
+          delivered_by?: string
+          order_id?: string
+          store_id?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string

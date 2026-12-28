@@ -56,6 +56,10 @@ Estado al 2026-12-25: producción en `b0e403f`; `staging` va por delante (tandas
 5. **Dinero en el servidor** (tanda 4): precios y total, ingreso atómico, cierre de caja.
 6. Tandas 5 y 6.
 
+## Comanda (en staging)
+- [ ] **(tú)** Ejecutar `supabase/migrations/20261225000000_order_deliveries.sql` en staging y probar.
+- [ ] Antes de publicar: ejecutarlo en producción.
+
 ## Validar en el celular (ya publicado)
 - [ ] **(tú)** Entrar y recargar varias veces sin que expulse.
 - [ ] **(tú)** Inventario: agregar un ítem, recargar y usar "Continuar borrador".

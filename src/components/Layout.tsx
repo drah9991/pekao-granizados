@@ -256,6 +256,20 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
               <span className={NAV_LABEL_CLASS}>Ventas</span>
             </Link>
 
+            <Link
+              to="/comanda"
+              title="Comandas"
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all",
+                isLinkActive("/comanda")
+                  ? "bg-rose-50 text-rose-600"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
+              )}
+            >
+              <ClipboardList className="w-4 h-4" />
+              <span className={NAV_LABEL_CLASS}>Comandas</span>
+            </Link>
+
             {/* PRODUCTOS & CATEGORÍAS DROPDOWN (Captura 1 del paso anterior) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -618,6 +632,7 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
                     { label: "POS", href: "/pos", icon: ShoppingCart },
                     { label: "Ventas", href: "/sales", icon: ReceiptText },
+                    { label: "Comandas", href: "/comanda", icon: ClipboardList },
                     { label: "Productos", href: "/products", icon: Tag },
                     { label: "Categorías", href: "/settings?tab=categories", icon: Tag },
                     { label: "Recetas", href: "/recipes", icon: FileText },
