@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useMovementDraft, type MovementDraft } from "@/hooks/useMovementDraft";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { format } from "date-fns";
 import { useAuth } from "@/context/AuthContext";
 
 export interface Product {
@@ -365,6 +366,8 @@ export function useInventory() {
             amount: Number(totalPagado) || calculatedPurchaseTotal,
             description: `Compra Proveedor: ${proveedor || "N/A"}. Fac: ${facturaNo || "N/A"}`,
             category: "Mercancía / Insumos",
+            // Producción la exige y no tiene valor por defecto. Fecha local, no UTC.
+            expense_date: format(new Date(), "yyyy-MM-dd"),
             created_at: new Date().toISOString()
           });
         // El stock ya se movió: no se aborta (reintentar duplicaría el movimiento),
