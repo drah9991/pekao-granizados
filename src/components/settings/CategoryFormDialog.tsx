@@ -242,7 +242,7 @@ export function CategoryFormDialog({
                     checked={watch("track_mixture_inventory")}
                     className="w-4 h-4 rounded border-white/10 bg-slate-950 text-primary cursor-pointer"
                   />
-                  <Label htmlFor="cat-mixture" className="text-xs text-slate-300 cursor-pointer font-bold">Control Mezcla (Tanques)</Label>
+                  <Label htmlFor="cat-mixture" className="text-xs text-slate-300 cursor-pointer font-bold">Mezcla (siempre disponible)</Label>
                 </div>
 
                 <div className="flex items-center gap-3">

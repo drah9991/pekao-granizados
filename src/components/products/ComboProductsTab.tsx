@@ -2,12 +2,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { ComboOption, ComboProduct } from "@/hooks/useProductComboOptions";
+import type { ComboOption, ComboCandidate, ComboProduct } from "@/hooks/useProductComboOptions";
 
 interface ComboProductsTabProps {
   comboOptions: ComboOption[];
   showDetailsInReports: boolean;
-  allProductsList: any[];
+  allProductsList: ComboCandidate[];
   searchQueries: Record<number, string>;
   toggleShowDetailsInReports: (checked: boolean) => void;
   addComboOption: () => void;
@@ -78,7 +78,7 @@ export function ComboProductsTab({
               <Label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tipo*</Label>
               <Select
                 value={opt.selection_type}
-                onValueChange={(val: any) => updateComboOptionField(i, "selection_type", val)}
+                onValueChange={(val: ComboOption["selection_type"]) => updateComboOptionField(i, "selection_type", val)}
               >
                 <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-lg text-xs font-black uppercase text-white">
                   <SelectValue placeholder="Seleccionar" />

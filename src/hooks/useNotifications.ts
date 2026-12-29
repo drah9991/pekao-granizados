@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { typedFrom, type NotificationRow, type NotificationType, type NotificationPriority } from "@/integrations/supabase/types-extensions";
 import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
+import { playSound } from "@/lib/sounds";
+import { isMixtureNotification } from "@/lib/notificationItems";
 import { useAuth } from "@/context/AuthContext";
 
 export type Notification = NotificationRow;
@@ -12,6 +14,7 @@ export const useNotifications = () => {
     const [unreadCount, setUnreadCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const { storeId } = useAuth();
+    const mixtureIds = useRef(new Set<string>());
 
     useEffect(() => {
         if (storeId) {
@@ -35,7 +38,15 @@ export const useNotifications = () => {
             return;
         }
 
-        const notifs = (data || []) as unknown as Notification[];
+        const { data: mixtures } = await supabase
+            .from('inventory_items')
+            .select('id')
+            .eq('store_id', storeId)
+            .eq('is_mixture', true);
+        mixtureIds.current = new Set((mixtures || []).map((m) => m.id));
+
+        const notifs = ((data || []) as unknown as Notification[])
+            .filter((n) => !isMixtureNotification(n, mixtureIds.current));
         setNotifications(notifs);
         setUnreadCount(notifs.filter(n => !n.is_read).length);
         setLoading(false);
@@ -54,11 +65,13 @@ export const useNotifications = () => {
                 },
                 (payload) => {
                     const newNotif = payload.new as Notification;
+                    if (isMixtureNotification(newNotif, mixtureIds.current)) return;
                     setNotifications(prev => [newNotif, ...prev.slice(0, 19)]);
                     setUnreadCount(prev => prev + 1);
                     
                     // Show a toast for high priority notifications
                     if (newNotif.priority === 'high' || newNotif.priority === 'urgent') {
+                        playSound('warning');
                         toast(newNotif.title, {
                             description: newNotif.message,
                             duration: 5000,

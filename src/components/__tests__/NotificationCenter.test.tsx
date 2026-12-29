@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { useNotificationStore } from "@/store/notificationStore";
+import { isMixtureNotification } from "@/lib/notificationItems";
 
 const markAsRead = vi.fn();
 let userRole = "admin";
@@ -42,6 +43,16 @@ function open() {
   );
   fireEvent.click(screen.getByRole("button", { name: /notificaciones/i }));
 }
+
+describe("isMixtureNotification", () => {
+  it("oculta las mezclas y conserva los demás insumos", () => {
+    const mixtures = new Set(["mezcla-1"]);
+    expect(isMixtureNotification({ metadata: { item_id: "mezcla-1" } }, mixtures)).toBe(true);
+    expect(isMixtureNotification({ metadata: { item_id: "vasos" } }, mixtures)).toBe(false);
+    expect(isMixtureNotification({ metadata: { product_id: "p1" } }, mixtures)).toBe(false);
+    expect(isMixtureNotification({ metadata: null }, mixtures)).toBe(false);
+  });
+});
 
 describe("NotificationCenter", () => {
   beforeEach(() => {

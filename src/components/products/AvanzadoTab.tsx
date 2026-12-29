@@ -1,10 +1,11 @@
 import { Input } from "@/components/ui/input";
+import type { ProductFormData } from "./ProductFormDialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface AvanzadoTabProps {
-  formData: any;
-  setFormData: (updater: (prev: any) => any) => void;
+  formData: ProductFormData;
+  setFormData: (updater: (prev: ProductFormData) => ProductFormData) => void;
   suppliersList: { id: string; name: string }[];
 }
 

@@ -14,6 +14,8 @@ export interface NewCustomerInput {
   documentId: string;
   phone: string;
   email: string;
+  /** Autorización de tratamiento de datos (Ley 1581). */
+  consentHabeasData: boolean;
 }
 
 const CUSTOMER_COLUMNS = "id, name, phone, email, document_id";
@@ -82,6 +84,7 @@ export async function createCustomer(input: NewCustomerInput, storeId?: string |
       phone: input.phone.trim() || null,
       email: input.email.trim() || null,
       document_id: input.documentId.trim() || null,
+      consent_habeas_data: input.consentHabeasData,
     },
     storeId,
   );

@@ -64,7 +64,7 @@ describe("useInventory: reintento de un movimiento a medias", () => {
     await act(() => result.current.handleSaveMovement());
 
     expect(inserted.movements.map((m) => m.product_id)).toEqual(["p1", "p2"]);
-    expect(inserted.expenses).toEqual([expect.objectContaining({ amount: 150 })]);
+    expect(inserted.expenses).toEqual([expect.objectContaining({ amount: 150, expense_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })]);
     expect(result.current.calculatedPurchaseTotal).toBe(0);
     expect(localStorage.length).toBe(0);
   });

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 /**
  * Nodo que representa la generación de un recibo/factura en el flujo.
  */
-export function ReceiptNode({ data }: any) {
+export function ReceiptNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Recibo';
   const description = data?.description || 'Generar comprobante de venta';
 

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo para configuración avanzada del sistema.
  * Llamará al RPC `update_advanced_settings` (pendiente de implementación).
  */
-export function AdvancedSettingsNode({ data }: any) {
+export function AdvancedSettingsNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Configuración Avanzada';
   const description = data?.description || 'Ajustes avanzados del sistema';
 

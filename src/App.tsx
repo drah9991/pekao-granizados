@@ -29,6 +29,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const POS = lazy(() => import("./pages/POS"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Sales = lazy(() => import("./pages/Sales"));
+const Comanda = lazy(() => import("./pages/Comanda"));
 const Invoices = lazy(() => import("./pages/Invoices"));
 const Movements = lazy(() => import("./pages/Movements"));
 const Customers = lazy(() => import("./pages/Customers"));
@@ -39,7 +40,6 @@ const Products = lazy(() => import("./pages/Products"));
 const Users = lazy(() => import("./pages/Users"));
 const Stores = lazy(() => import("./pages/Stores"));
 const Reports = lazy(() => import("./pages/Reports"));
-const Preparation = lazy(() => import("./pages/Preparation"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Units = lazy(() => import("./pages/Units"));
 const Suppliers = lazy(() => import("./pages/Suppliers"));
@@ -153,6 +153,18 @@ const App = () => {
                     <ErrorBoundary fallbackTitle="Error en Punto de Venta">
                       <Suspense fallback={<PageLoader />}>
                         <POS />
+                      </Suspense>
+                    </ErrorBoundary>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/comanda"
+                element={
+                  <ProtectedRoute requiredRole={["admin", "manager", "cashier"]}>
+                    <ErrorBoundary fallbackTitle="Error en Comandas">
+                      <Suspense fallback={<PageLoader />}>
+                        <Comanda />
                       </Suspense>
                     </ErrorBoundary>
                   </ProtectedRoute>
@@ -392,18 +404,6 @@ const App = () => {
                 }
               />
 
-              <Route
-                path="/preparation"
-                element={
-                  <ProtectedRoute requiredRole={["admin", "manager", "cashier"]}>
-                    <ErrorBoundary fallbackTitle="Error en Preparación">
-                      <Suspense fallback={<PageLoader />}>
-                        <Preparation />
-                      </Suspense>
-                    </ErrorBoundary>
-                  </ProtectedRoute>
-                }
-              />
               <Route
                 path="/digital-menu"
                 element={

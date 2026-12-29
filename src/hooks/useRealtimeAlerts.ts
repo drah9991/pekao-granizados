@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAlerts } from './useAlerts';
+import { isMixtureProduct } from '@/lib/mixture';
 import { useAuth } from '@/context/AuthContext';
 import { requestNotificationPermission, sendLocalNotification } from '@/utils/notifications';
 
@@ -64,7 +65,7 @@ export const useRealtimeAlerts = () => {
         },
         (payload) => {
           const { stock, name } = payload.new;
-          if (stock === 0) {
+          if (stock === 0 && !isMixtureProduct(payload.new)) {
             notifyWarning(`STOCK AGOTADO: ${name}`, 8000);
             sendLocalNotification("⚠️ Inventario Agotado", {
               body: `El producto ${name} se ha quedado sin stock en la sucursal.`,

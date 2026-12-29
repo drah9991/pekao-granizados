@@ -4,13 +4,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || '';
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+// La anon key también pasa verify_jwt: solo el cron (CRON_SECRET o service role) puede ejecutar esto.
+const isAuthorized = (req: Request): boolean =>
+  (CRON_SECRET !== '' && req.headers.get('x-cron-secret') === CRON_SECRET) ||
+  (SUPABASE_SERVICE_ROLE_KEY !== '' &&
+    req.headers.get('Authorization') === `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`);
 
 serve(async (req) => {
   try {
     // Solo permitir POST desde CRON seguro
     if (req.method !== 'POST') {
       return new Response('Method Not Allowed', { status: 405 });
+    }
+    if (!isAuthorized(req)) {
+      return new Response('Unauthorized', { status: 401 });
     }
 
     const { data: stores, error: storesError } = await supabase
@@ -60,7 +71,7 @@ serve(async (req) => {
 
         if (profile?.email) {
           // Aquí integraríamos Resend: await resend.emails.send({...})
-          console.log(`[RETENTION] Enviando email de reactivación a ${profile.email} (Tienda: ${store.name})`);
+          console.log(`[RETENTION] Enviando email de reactivación (Tienda: ${store.name})`);
           emailsSent++;
         }
       }
@@ -71,6 +82,6 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error('Cron Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });
   }
 });

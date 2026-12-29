@@ -23,21 +23,15 @@ describe("getStockLevel (unit products)", () => {
   });
 });
 
-describe("getStockLevel (mixture-tracked products, in ml)", () => {
-  it.each([
-    [undefined, "out"],
-    [0, "out"],
-    [1500, "low"],
-    [3000, "medium"],
-    [6000, "high"],
-  ] as const)("mixture %s ml is %s", (mixtureStock, level) => {
-    expect(getStockLevel(product({ stock: 100, mixtureStock }), true)).toBe(level);
+describe("mixture-tracked products", () => {
+  it.each([undefined, 0, 1500])("are always available with %s ml", (mixtureStock) => {
+    expect(getStockLevel(product({ stock: 0, mixtureStock }), true)).toBe("high");
   });
 });
 
 describe("stockLabel", () => {
-  it("shows liters for mixture-tracked products", () => {
-    expect(stockLabel(product({ mixtureStock: 1500 }), true)).toBe("1.5L");
+  it("shows no number for mixture-tracked products", () => {
+    expect(stockLabel(product({ mixtureStock: 1500 }), true)).toBeNull();
   });
 
   it("shows units, falling back to the mixture stock", () => {

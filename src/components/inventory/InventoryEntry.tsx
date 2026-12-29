@@ -164,7 +164,7 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       if (upsertError) throw upsertError;
 
       // 2. Sync with inventory_items (Recipe/Mixture level) if applicable
-      // This is crucial for Granizados and products that deduct from tanks
+      // This is crucial for Granizados and products that deduct from recipes
       try {
         // "recipes" no existe en los tipos generados: se tipa la respuesta localmente
         const { data: recipes, error: recipesErr } = (await supabase
@@ -187,7 +187,7 @@ export default function InventoryEntry({ storeId, onSuccess }: InventoryEntryPro
       } catch (recipeErr) {
         console.error("Recipe Sync Error (Non-critical):", recipeErr);
         // We don't block the whole process if recipe sync fails, as store_stock is updated
-        toast.warning("Stock del producto actualizado, pero no se pudo sumar al tanque. Revísalo en Preparación.");
+        toast.warning("Stock del producto actualizado, pero no se pudo sumar al insumo de la receta.");
       }
 
       // 3. Log movement for audit

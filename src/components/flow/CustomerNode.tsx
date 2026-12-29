@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 /**
  * Nodo que representa un cliente en el flujo de atención.
  */
-export function CustomerNode({ data }: any) {
+export function CustomerNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Cliente';
   const description = data?.description || 'Punto de entrada del cliente';
 

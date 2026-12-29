@@ -15,7 +15,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-const input = { name: " Ana ", documentId: "", phone: "", email: "" };
+const input = { name: " Ana ", documentId: "", phone: "", email: "", consentHabeasData: true };
 const created = { data: { id: "c1" }, error: null };
 
 describe("createCustomer con sede", () => {
@@ -34,6 +34,13 @@ describe("createCustomer con sede", () => {
 
     await expect(createCustomer(input, "store-1")).resolves.toEqual({ id: "c1" });
     expect(insert.mock.calls[1][0]).not.toHaveProperty("store_id");
+  });
+
+  it("guarda la autorización de datos, también al reintentar sin sede", async () => {
+    single.mockResolvedValueOnce({ data: null, error: { code: "PGRST204" } }).mockResolvedValue(created);
+    await createCustomer(input, "store-1");
+
+    expect(insert.mock.calls.map(([row]) => row.consent_habeas_data)).toEqual([true, true]);
   });
 
   it("no reintenta ante otros errores", async () => {

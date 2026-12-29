@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Tables } from '@/integrations/supabase/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +8,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 interface EditStoreDialogProps {
-  store: any | null;
+  store: Tables<'stores'> | null;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -47,8 +48,8 @@ export function EditStoreDialog({ store, isOpen, onClose, onSuccess }: EditStore
       toast.success('Tenant actualizado correctamente');
       onSuccess();
       onClose();
-    } catch (err: any) {
-      toast.error('Error al actualizar: ' + err.message);
+    } catch (err) {
+      toast.error('Error al actualizar: ' + (err as { message?: string; code?: string; details?: string }).message);
     } finally {
       setIsSaving(false);
     }

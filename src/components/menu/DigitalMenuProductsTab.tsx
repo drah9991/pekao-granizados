@@ -1,11 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { MenuCategory } from "@/lib/digitalMenu";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 
 interface DigitalMenuProductsTabProps {
-  categories: any[];
+  categories: MenuCategory[];
   collapsedCategories: Record<string, boolean>;
   setCollapsedCategories: Dispatch<SetStateAction<Record<string, boolean>>>;
   toggleProductVisibility: (productId: string, currentlyPublic: boolean) => void;
@@ -83,13 +84,13 @@ export function DigitalMenuProductsTab({
                         </span>
                         <span className={cn(
                           "text-[9px] font-extrabold px-2 py-0.5 rounded-full border tracking-wider font-space-grotesk",
-                          (product.available_qty ?? 0) === 0
+                          !product.unlimited && (product.available_qty ?? 0) === 0
                             ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                            : (product.available_qty ?? 0) <= (product.min_qty || 10)
+                            : !product.unlimited && (product.available_qty ?? 0) <= (product.min_qty || 10)
                             ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
                             : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                         )}>
-                          Disp: {product.available_qty ?? 0} un.
+                          {product.unlimited ? "Disponible" : `Disp: ${product.available_qty ?? 0} un.`}
                         </span>
                       </div>
 

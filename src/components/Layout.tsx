@@ -36,12 +36,13 @@ import { useTurn } from "@/hooks/useTurn";
 import { SidebarHeader } from "./SidebarHeader";
 import { ActiveShiftCard } from "./ActiveShiftCard";
 import { NotificationCenter } from "@/components/NotificationCenter";
+import { SoundToggle } from "@/components/SoundToggle";
+import { EventAlerts } from "@/components/EventAlerts";
 import { DesignInspector } from "@/components/DesignInspector";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertManager } from "./alerts/AlertManager";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useRealtimeAlerts } from "@/hooks/useRealtimeAlerts";
-import { TankLevelsList } from "@/components/pos/TankLevelIndicator";
 import { useFavoritesStore } from "@/store/useFavoritesStore";
 import { useLowStockCount } from "@/hooks/useLowStockCount";
 import { Badge } from "@/components/ui/badge";
@@ -256,6 +257,20 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
               <span className={NAV_LABEL_CLASS}>Ventas</span>
             </Link>
 
+            <Link
+              to="/comanda"
+              title="Comandas"
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all",
+                isLinkActive("/comanda")
+                  ? "bg-rose-50 text-rose-600"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
+              )}
+            >
+              <ClipboardList className="w-4 h-4" />
+              <span className={NAV_LABEL_CLASS}>Comandas</span>
+            </Link>
+
             {/* PRODUCTOS & CATEGORÍAS DROPDOWN (Captura 1 del paso anterior) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -316,10 +331,6 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                       Proveedores
                     </DropdownMenuItem>
                     
-                    <DropdownMenuItem onClick={() => navigate("/preparation")} className="text-xs font-bold py-2 px-2.5 rounded hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer">
-                      Ingredientes
-                    </DropdownMenuItem>
-
                     <DropdownMenuItem onClick={() => navigate("/catalog/inventory/units")} className="text-xs font-bold py-2 px-2.5 rounded hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer">
                       Unidades
                     </DropdownMenuItem>
@@ -559,7 +570,9 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
           {/* Notificaciones, Base de Datos y Tema */}
           <div className="flex items-center gap-2">
             <DesignInspector />
+            <SoundToggle />
             <NotificationCenter />
+            <EventAlerts />
             <DatabaseIndicator />
             <ThemeToggle />
           </div>
@@ -618,6 +631,7 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
                     { label: "POS", href: "/pos", icon: ShoppingCart },
                     { label: "Ventas", href: "/sales", icon: ReceiptText },
+                    { label: "Comandas", href: "/comanda", icon: ClipboardList },
                     { label: "Productos", href: "/products", icon: Tag },
                     { label: "Categorías", href: "/settings?tab=categories", icon: Tag },
                     { label: "Recetas", href: "/recipes", icon: FileText },
@@ -652,9 +666,6 @@ export default function Layout({ children, fullWidth = false }: LayoutProps) {
                   })}
                 </div>
 
-                <div className="pt-2">
-                  <TankLevelsList />
-                </div>
               </nav>
 
               <div className="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]">

@@ -22,6 +22,9 @@ Línea base (2026-12-22, rama staging):
       preconnect a Supabase, `lang="es"`, theme-color duplicado.
 - [ ] 1.7 POS chunk 339 KB (casi todo Astryx propio del POS) y `Token` 312 KB (núcleo Astryx compartido):
       sin ganancia barata; revisar si se migra menos Astryx al POS.
+      Revisado 2026-12-25 con sourcemap: POS son internos de Astryx (gestures, motion, Typeahead), ya con
+      imports profundos. Recortar exige cambiar componentes/diseño. Medido sin `.env`: arranque JS 764 KB
+      (gzip 224), CSS 504 KB (gzip 85), POS +1005 KB (gzip 320), Dashboard +382 KB (gzip 121).
 
 ## Fase 2 — Datos y red
 - [ ] 2.1 Reemplazar `select('*')` por columnas explícitas en hooks de alto tráfico (POS, dashboard, ventas).

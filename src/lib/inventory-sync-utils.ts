@@ -1,5 +1,5 @@
 /**
- * Utility functions for optimistic updates of inventory (tanks and product stocks).
+ * Utility functions for optimistic updates of inventory (product stocks).
  */
 
 export interface CartItem {
@@ -10,16 +10,6 @@ export interface CartItem {
   size_multiplier?: number;
   baseVolume?: number;
   base_volume?: number;
-}
-
-export interface TankStatus {
-  id: string;
-  store_id: string;
-  name: string;
-  current_volume_ml: number;
-  max_capacity_ml: number;
-  percentage: number;
-  inventory_item_id: string | null;
 }
 
 export interface Product {
@@ -41,55 +31,6 @@ export interface Product {
       unit?: string;
     };
   }>;
-}
-
-/**
- * Calculates the optimistic state of machine tanks after a checkout.
- */
-export function calculateOptimisticTanks(
-  cart: CartItem[],
-  oldTanks: TankStatus[],
-  productsList: Product[]
-): TankStatus[] {
-  if (!Array.isArray(oldTanks)) return [];
-  if (!Array.isArray(cart) || !Array.isArray(productsList)) return oldTanks;
-
-  return oldTanks.map((tank) => {
-    let updatedVolume = Number(tank.current_volume_ml) || 0;
-
-    cart.forEach((item) => {
-      const itemId = item.productId || item.product_id;
-      const product = productsList.find((p) => p.id === itemId);
-      if (!product) return;
-
-      const recipes = product.recipes || [];
-      recipes.forEach((recipe) => {
-        if (recipe.inventory_item_id === tank.inventory_item_id) {
-          const qtyRequired = Number(recipe.quantity_required) || 0;
-          const quantity = Number(item.quantity) || 0;
-          const multiplier = Number(item.sizeMultiplier || item.size_multiplier) || 1;
-          const baseVol = Number(product.base_volume || item.baseVolume || item.base_volume) || 4;
-
-          const unit = recipe.inventory_items?.unit || 'ml';
-          let deduction = 0;
-          if (unit === 'ml') {
-            deduction = qtyRequired * baseVol * multiplier * 29.57 * quantity;
-          } else {
-            deduction = qtyRequired * quantity * multiplier;
-          }
-          updatedVolume = Math.max(0, updatedVolume - deduction);
-        }
-      });
-    });
-
-    const maxCap = Number(tank.max_capacity_ml) || 12000;
-    const percentage = Math.round((updatedVolume / maxCap) * 100 * 100) / 100;
-    return {
-      ...tank,
-      current_volume_ml: Math.round(updatedVolume * 100) / 100,
-      percentage
-    };
-  });
 }
 
 /**
@@ -164,8 +105,6 @@ export function calculateOptimisticProducts(
 
     // 3. Recalculate mixtureStock
     let newMixtureStock = 0;
-    const isMixtureTracked = product.type === "granizado" || product.category === "Granizado";
-    
     if (updatedRecipes.length > 0) {
       const mixtureRecipe = updatedRecipes.find((r) => r.inventory_items?.is_mixture === true);
       if (mixtureRecipe) {

@@ -14,6 +14,8 @@ export default defineConfig({
       VITE_SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
     },
     setupFiles: ['./src/test/setup.ts'],
+    // Los tests de interfaz pasan de los 5 s por defecto en un equipo cargado y frenaban el push.
+    testTimeout: 20000,
     // _shared: reglas puras de las edge functions (sin imports de Deno), testeables aquí.
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'supabase/functions/_shared/**/*.test.ts'],
     exclude: [

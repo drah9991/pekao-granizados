@@ -1,22 +1,14 @@
 /**
- * Schedule: inventory-monitor
- *
- * Se ejecuta 2 veces al día: 6 AM y 6 PM (hora Colombia, UTC-5).
- * → 6 AM  COL = 11:00 UTC
- * → 6 PM  COL = 23:00 UTC
- *
- * Si hay items bajo mínimo, envía alerta a Make.com.
- * Si todo está en niveles normales, termina silenciosamente.
- *
- * Cron: "0 11,23 * * *"
+ * Schedule: inventory-monitor — 6 AM y 6 PM hora Colombia.
+ * Alerta solo si hay items bajo mínimo; si no, termina en silencio.
  */
-import { defineSchedule } from "eve";
+import { defineSchedule } from "eve/schedules";
 
 export default defineSchedule({
-  cron: "0 11,23 * * *", // 6 AM y 6 PM hora Colombia (UTC-5)
-  description: "Monitor de inventario bajo mínimo — revisión cada 12 horas (6 AM y 6 PM)",
+  cron: "0 6,18 * * *",
+  timezone: "America/Bogota",
 
-  prompt: `
+  content: `
 Realiza un chequeo de inventario siguiendo estos pasos EXACTOS:
 
 1. Llama a la herramienta "get-low-stock" sin parámetros para revisar todas las sucursales.

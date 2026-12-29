@@ -39,6 +39,11 @@ describe("canManageUser", () => {
     expect(result).toEqual({ allowed: false, reason: "privileged_target" });
   });
 
+  it("does not let a manager touch an owner of the same store", () => {
+    const result = canManageUser(user({ roles: ["manager"] }), user({ roles: ["owner"] }), "update");
+    expect(result).toEqual({ allowed: false, reason: "privileged_target" });
+  });
+
   it("lets an admin manage another admin of the same store", () => {
     const result = canManageUser(user({ roles: ["admin"] }), user({ roles: ["admin"] }), "update");
     expect(result.allowed).toBe(true);

@@ -84,7 +84,6 @@ describe("usePOS", () => {
     expect(order).toBeNull();
     expect(useSyncStore.getState().syncQueue).toHaveLength(0);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["products-grid", "store-1"] });
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["tank-status", "store-1"] });
   });
 
   it("al sincronizar conserva la rechazada como fallida y sube las demás", async () => {

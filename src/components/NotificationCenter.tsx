@@ -49,7 +49,6 @@ const DESTINATIONS: Record<string, string> = {
   '/inventory': 'Ir a Inventario',
   '/sales': 'Ir a Ventas',
   '/pos': 'Ir al POS',
-  '/preparation': 'Ir a Preparación',
 };
 
 const destinationLabel = (path: string) => DESTINATIONS[path] ?? 'Abrir pantalla';

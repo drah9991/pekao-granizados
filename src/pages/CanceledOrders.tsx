@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { downloadFile, exportToCsv } from "@/lib/csv-utils";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
@@ -142,7 +143,7 @@ export default function CanceledOrders() {
         </head>
         <body onload="window.print(); window.close();">
           <h1>PEKAO - REPORTE DE PEDIDOS CANCELADOS</h1>
-          <div>Rango: ${fromDate} a ${toDate}</div>
+          <div>Rango: ${escapeHtml(fromDate)} a ${escapeHtml(toDate)}</div>
           <table>
             <thead>
               <tr>
@@ -166,32 +167,19 @@ export default function CanceledOrders() {
   };
 
   const handleExportExcel = () => {
-    // Generate CSV and trigger download
-    const headers = ["Fecha Pedido", "Fecha Cancelacion", "Producto", "Cantidad", "Motivo", "Cancelado Por", "Pedido Por"];
-    const csvRows = [headers.join(",")];
-
-    items.forEach(item => {
-      const row = [
-        format(new Date(item.created_at), "dd/MM/yyyy HH:mm"),
-        item.cancelled_at ? format(new Date(item.cancelled_at), "dd/MM/yyyy HH:mm") : "N/A",
-        `"${item.product_name.replace(/"/g, '""')}"`,
-        item.quantity,
-        `"${item.cancellation_reason.replace(/"/g, '""')}"`,
-        `"${item.cancelled_by.replace(/"/g, '""')}"`,
-        `"${item.created_by.replace(/"/g, '""')}"`
-      ];
-      csvRows.push(row.join(","));
-    });
-
-    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csvRows.join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `pedidos_cancelados_${fromDate}_to_${toDate}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Excel/CSV exportado exitosamente");
+    // exportToCsv neutraliza fórmulas; el BOM hace que Excel lea las tildes.
+    const csv = exportToCsv(
+      items.map((item) => ({
+        "Fecha Pedido": format(new Date(item.created_at), "dd/MM/yyyy HH:mm"),
+        "Fecha Cancelacion": item.cancelled_at ? format(new Date(item.cancelled_at), "dd/MM/yyyy HH:mm") : "N/A",
+        Producto: item.product_name,
+        Cantidad: item.quantity,
+        Motivo: item.cancellation_reason,
+        "Cancelado Por": item.cancelled_by,
+        "Pedido Por": item.created_by,
+      })),
+    );
+    downloadFile(`pedidos_cancelados_${fromDate}_to_${toDate}.csv`, `\uFEFF${csv}`, "text/csv;charset=utf-8");
   };
 
   return (

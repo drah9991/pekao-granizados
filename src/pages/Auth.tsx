@@ -97,7 +97,7 @@ export default function Auth() {
                 <span className="text-primary drop-shadow-glow">Negocio en Tiempo Real</span>
               </h2>
               <p className="text-xs text-muted-foreground font-medium max-w-md leading-relaxed">
-                Facturación ultra-rápida, control automático de inventario por mezcla y tanques, analíticas en vivo y gestión multitienda.
+                Facturación ultra-rápida, control automático de inventario por recetas, analíticas en vivo y gestión multitienda.
               </p>
             </div>
 

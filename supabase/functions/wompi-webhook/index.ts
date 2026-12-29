@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-import crypto from "https://deno.land/std@0.168.0/node/crypto.ts";
+import { isValidWompiSignature } from "../_shared/wompiSignature.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,9 +25,12 @@ serve(async (req) => {
     const payloadText = await req.text();
     const payload = JSON.parse(payloadText);
 
-    // TODO: Validar la firma criptográfica de Wompi (usando la cabecera x-event-checksum)
-    // Para simplificar este esqueleto y proceder rápido, asumiremos que si el payload viene formado, lo parsearemos.
-    // En producción DEBES validar: crypto.createHash('sha256').update(payload.data.transaction.id + payload.data.transaction.status + payload.data.transaction.amount_in_cents + payload.timestamp + WOMPI_EVENTS_SECRET).digest('hex')
+    if (!(await isValidWompiSignature(payload, WOMPI_EVENTS_SECRET))) {
+      return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 401,
+      });
+    }
 
     const eventType = payload.event; // Ejemplo: 'transaction.updated'
     const transaction = payload.data.transaction;
@@ -42,7 +45,8 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    let newStatus = 'active';
+    // Solo APPROVED o DECLINED/ERROR cambian la sede; PENDING, VOIDED, etc. no la reactivan.
+    let newStatus: 'active' | 'inactive' | null = null;
 
     if (eventType === 'transaction.updated') {
       if (transaction.status === 'APPROVED') {
@@ -51,6 +55,9 @@ serve(async (req) => {
         newStatus = 'inactive';
       }
 
+    }
+
+    if (newStatus) {
       console.log(`Actualizando tenant ${storeId} a estado: ${newStatus}`);
 
       // Actualizar la tienda a su nuevo estado

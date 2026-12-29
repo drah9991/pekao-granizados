@@ -30,7 +30,11 @@ export function exportToCsv<T extends Record<string, unknown>>(data: T[], column
 
   // Build CSV string natively
   const escapeCsvValue = (val: unknown): string => {
-    const str = val === null || val === undefined ? '' : String(val);
+    let str = val === null || val === undefined ? '' : String(val);
+    // Excel ejecuta como fórmula los textos que empiezan así (inyección CSV); los números se respetan.
+    if (typeof val === 'string' && /^[=+\-@\t\r]/.test(str) && Number.isNaN(Number(str))) {
+      str = `'${str}`;
+    }
     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
       return '"' + str.replace(/"/g, '""') + '"';
     }

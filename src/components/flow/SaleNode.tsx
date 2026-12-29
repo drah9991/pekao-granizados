@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo que representa la ejecución de una venta.
  * Al activarse, deberá llamar al RPC `process_sale` (pendiente de implementación).
  */
-export function SaleNode({ data }: any) {
+export function SaleNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'Venta';
   const description = data?.description || 'Ejecutar proceso de venta';
 

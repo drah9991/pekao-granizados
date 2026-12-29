@@ -1,3 +1,5 @@
+import { isMixtureProduct } from "@/lib/mixture";
+
 interface StockSource {
   store_stock?: Array<{ qty: number | null }> | null;
   recipes?: Array<{ inventory_items?: { stock?: number | null; is_mixture?: boolean | null } | null }> | null;
@@ -6,7 +8,7 @@ interface StockSource {
   type?: string | null;
 }
 
-type StockInfo = { stock: number; mixtureStock: number; has_recipe: boolean };
+type StockInfo = { stock: number; mixtureStock: number; has_recipe: boolean; tracksMixture: boolean };
 // Con filas sin tipar (Record) solo se conocen los campos calculados; con filas tipadas se conservan.
 type WithStock<T> = string extends keyof T ? StockInfo : Omit<T, keyof StockInfo> & StockInfo;
 
@@ -14,8 +16,7 @@ export const mapProductStock = <T extends StockSource>(p: T, typesData: Record<s
   let stock = p.store_stock?.[0]?.qty ?? 0;
   let mixtureStock = 0;
 
-  const typeCfg = (typesData || []).find((t: Record<string, unknown>) => t.code === p.category_id || t.code === p.type);
-  const isMixtureTracked = typeCfg?.track_mixture_inventory ?? (p.type === "granizado" || p.category === "Granizado");
+  const isMixtureTracked = isMixtureProduct(p, typesData || []);
 
   if (isMixtureTracked) {
     const mixtureRecipe = (p.recipes || []).find(
@@ -35,5 +36,5 @@ export const mapProductStock = <T extends StockSource>(p: T, typesData: Record<s
 
   const has_recipe = p.recipes && p.recipes.length > 0;
 
-  return { ...p, stock, mixtureStock, has_recipe } as WithStock<T>;
+  return { ...p, stock, mixtureStock, has_recipe, tracksMixture: isMixtureTracked } as WithStock<T>;
 };

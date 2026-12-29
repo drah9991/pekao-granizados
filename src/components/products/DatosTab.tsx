@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import type { ProductFormData } from "./ProductFormDialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -10,8 +11,8 @@ import type { Tables } from "@/integrations/supabase/types";
 type Product = Tables<'products'>;
 
 interface DatosTabProps {
-  formData: any;
-  setFormData: (updater: (prev: any) => any) => void;
+  formData: ProductFormData;
+  setFormData: (updater: (prev: ProductFormData) => ProductFormData) => void;
   editingProduct: Product | null;
   categoriesList: { id: string; name: string }[];
   displayType: "combo" | "normal";
@@ -91,7 +92,7 @@ export function DatosTab({
           <Select
             value={formData.type || "granizado"}
             onValueChange={(val) => {
-              setFormData(prev => ({ ...prev, type: val }));
+              setFormData(prev => ({ ...prev, type: val as ProductFormData["type"] }));
             }}
           >
             <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-lg text-xs font-black uppercase text-white">

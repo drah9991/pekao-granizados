@@ -44,6 +44,8 @@ export interface Product {
   base_volume?: number | null;
   unit_measure?: string | null;
   mixtureStock?: number;
+  /** Calculado al cargar el catálogo: sobrevive a la copia offline, que no trae categorías. */
+  tracksMixture?: boolean;
   has_recipe?: boolean;
   category_id?: string | null;
   category_relation?: Category | null;

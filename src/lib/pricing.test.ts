@@ -73,64 +73,13 @@ function makeCartItem(overrides: Partial<CartItem> = {}): CartItem {
 // ============================================================
 
 describe("hasEnoughStock", () => {
-  const product = makeProduct();
-  // 4 oz * 1.5 mult * 29.57 ml/oz = 177.42 ml per unit
-  // 10 units = 1774.2 ml, well under 10000 ml mixtureStock
-
-  it("returns true when mixture stock is sufficient", () => {
-    const result = hasEnoughStock(product, emptyCart, 10, 1.5, {
-      track_mixture_inventory: true,
-    });
-    expect(result).toBe(true);
-  });
-
-  it("returns false when mixture stock is insufficient", () => {
-    // 100 * 4oz * 1.5 mult * 29.57 = 17742 ml > 10000 ml
-    const result = hasEnoughStock(product, emptyCart, 100, 1.5, {
-      track_mixture_inventory: true,
-    });
-    expect(result).toBe(false);
-  });
-
-  it("returns true when type is granizado (auto-detected, no typeConfig)", () => {
-    const result = hasEnoughStock(product, emptyCart, 5, 1.0);
-    expect(result).toBe(true);
-  });
-
-  it("accounts for existing cart items consuming mixture stock", () => {
-    const cart = [
-      makeCartItem({
-        id: "existing-1",
-        quantity: 3,
-        sizeMultiplier: 2.0,
-        baseVolume: 4,
-      }),
-    ];
-    // existing: 3 * 4oz * 2.0 * 29.57 = 709.68 ml
-    // new: 50 * 4oz * 1.5 * 29.57 = 8871 ml
-    // total: 9580.68 ml < 10000 ml => true
-    const result = hasEnoughStock(product, cart, 50, 1.5, {
-      track_mixture_inventory: true,
-    });
-    expect(result).toBe(true);
-  });
-
-  it("returns false when existing + new cart items exceed mixture stock", () => {
-    const cart = [
-      makeCartItem({
-        id: "existing-1",
-        quantity: 3,
-        sizeMultiplier: 2.0,
-        baseVolume: 4,
-      }),
-    ];
-    // existing: 3 * 4oz * 2.0 * 29.57 = 709.68 ml
-    // new: 55 * 4oz * 1.5 * 29.57 = 9758.1 ml
-    // total: 10467.78 ml > 10000 ml => false
-    const result = hasEnoughStock(product, cart, 55, 1.5, {
-      track_mixture_inventory: true,
-    });
-    expect(result).toBe(false);
+  it.each([
+    ["type granizado", makeProduct({ category: null, stock: 0, mixtureStock: 0 }), undefined],
+    ["category Granizado", makeProduct({ type: "sweet", stock: 0, mixtureStock: 0 }), undefined],
+    ["typeConfig", makeProduct({ type: "sweet", category: null, stock: 0 }), { track_mixture_inventory: true }],
+    ["tracksMixture flag", makeProduct({ type: "sweet", category: null, stock: 0, tracksMixture: true }), undefined],
+  ])("never limits mixture products (%s)", (_name, product, typeConfig) => {
+    expect(hasEnoughStock(product, [makeCartItem({ quantity: 500 })], 999, typeConfig)).toBe(true);
   });
 
   it("returns true for unit-stock tracking when stock is sufficient", () => {
@@ -140,7 +89,7 @@ describe("hasEnoughStock", () => {
       mixtureStock: undefined,
       stock: 50,
     });
-    const result = hasEnoughStock(unitProduct, emptyCart, 30, 1.0, {
+    const result = hasEnoughStock(unitProduct, emptyCart, 30, {
       track_mixture_inventory: false,
     });
     expect(result).toBe(true);
@@ -153,7 +102,7 @@ describe("hasEnoughStock", () => {
       mixtureStock: undefined,
       stock: 10,
     });
-    const result = hasEnoughStock(unitProduct, emptyCart, 20, 1.0, {
+    const result = hasEnoughStock(unitProduct, emptyCart, 20, {
       track_mixture_inventory: false,
     });
     expect(result).toBe(false);
@@ -175,19 +124,15 @@ describe("hasEnoughStock", () => {
       }),
     ];
     // existing 7 + new 5 = 12 > 10 => false
-    const result = hasEnoughStock(unitProduct, cart, 5, 1.0, {
+    const result = hasEnoughStock(unitProduct, cart, 5, {
       track_mixture_inventory: false,
     });
     expect(result).toBe(false);
   });
 
-  it("returns true when mixture stock is undefined (no stock tracking)", () => {
-    const noStockProduct = makeProduct({
-      mixtureStock: undefined,
-      stock: undefined,
-    });
-    const result = hasEnoughStock(noStockProduct, emptyCart, 999, 1.0);
-    expect(result).toBe(true);
+  it("returns true when unit stock is unknown", () => {
+    const product = makeProduct({ type: "sweet", category: null, stock: undefined });
+    expect(hasEnoughStock(product, emptyCart, 999)).toBe(true);
   });
 });
 
@@ -196,51 +141,9 @@ describe("hasEnoughStock", () => {
 // ============================================================
 
 describe("hasEnoughStockForUpdate", () => {
-  it("returns true when new quantity fits within mixture stock", () => {
-    const item = makeCartItem({ quantity: 1 });
-    const result = hasEnoughStockForUpdate(item, emptyCart, 10);
-    expect(result).toBe(true);
-  });
-
-  it("returns false when new quantity exceeds mixture stock", () => {
-    const item = makeCartItem({ mixtureStock: 500, quantity: 1 });
-    const cart = [item];
-    // 10 items * 4oz * 1.5 * 29.57 = 1774.2 ml > 500 ml
-    const result = hasEnoughStockForUpdate(item, cart, 10);
-    expect(result).toBe(false);
-  });
-
-  it("accounts for other cart items when updating quantity", () => {
-    const item = makeCartItem({
-      id: "updating-item",
-      quantity: 2,
-      sizeMultiplier: 1.0,
-      baseVolume: 4,
-      mixtureStock: 500,
-    });
-    const cart = [
-      makeCartItem({
-        id: "updating-item",
-        quantity: 2,
-        sizeMultiplier: 1.0,
-        baseVolume: 4,
-        mixtureStock: 500,
-      }),
-      makeCartItem({
-        id: "other-item",
-        productId: "prod-1",
-        quantity: 1,
-        sizeMultiplier: 1.5,
-        baseVolume: 4,
-        mixtureStock: 500,
-      }),
-    ];
-    // updating item: 2 items -> update to 3
-    // other item: 1 item (unchanged)
-    // total with update: (3 * 4oz * 1.0 * 29.57) + (1 * 4oz * 1.5 * 29.57) = 354.84 + 177.42 = 532.26 ml
-    // > 500 ml => false
-    const result = hasEnoughStockForUpdate(item, cart, 3);
-    expect(result).toBe(false);
+  it("never limits mixture items, whatever their stock", () => {
+    const item = makeCartItem({ mixtureStock: 500, maxStock: 0, quantity: 1 });
+    expect(hasEnoughStockForUpdate(item, [item], 999)).toBe(true);
   });
 
   it("supports unit-stock items in update", () => {
@@ -265,26 +168,6 @@ describe("hasEnoughStockForUpdate", () => {
     // 15 > 10 => false
     const result = hasEnoughStockForUpdate(item, cart, 15);
     expect(result).toBe(false);
-  });
-
-  it("returns true when mixtureStock is 0 (no mixture tracking for cart)", () => {
-    const item = makeCartItem({
-      isGranizado: false,
-      mixtureStock: 0,
-      maxStock: 100,
-    });
-    const result = hasEnoughStockForUpdate(item, emptyCart, 50);
-    expect(result).toBe(true);
-  });
-
-  it("returns true when mixtureStock is undefined", () => {
-    const item = makeCartItem({
-      isGranizado: false,
-      mixtureStock: undefined,
-      maxStock: 100,
-    });
-    const result = hasEnoughStockForUpdate(item, emptyCart, 50);
-    expect(result).toBe(true);
   });
 });
 

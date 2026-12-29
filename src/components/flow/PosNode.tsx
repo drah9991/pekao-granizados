@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Nodo representando una operación del Punto de venta (POS).
  * Se muestra como una caja con nombre y permite conectar entradas y salidas.
  */
-export function PosNode({ data }: any) {
+export function PosNode({ data }: { data?: { title?: string; description?: string } }) {
   const title = data?.title || 'POS';
   const description = data?.description || 'Operación de caja';
 

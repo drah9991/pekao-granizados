@@ -169,7 +169,7 @@ export function useCategoryManager() {
 
       setValue("image_url", publicUrl);
       toast.success("Imagen subida correctamente.");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error uploading image:", err);
       toast.error("Error al subir la imagen.");
     } finally {
@@ -224,9 +224,9 @@ export function useCategoryManager() {
 
       setDialogIsOpen(false);
       fetchCategories();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error saving category:", err);
-      if (err.code === "23505") {
+      if ((err as { message?: string; code?: string; details?: string }).code === "23505") {
         toast.error("Ya existe una categoría registrada con este nombre.");
       } else {
         toast.error("Error al guardar la categoría.");

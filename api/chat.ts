@@ -8,6 +8,8 @@ export const config = {
 
 const MAX_HISTORY = 20;
 const MAX_MESSAGE_CHARS = 4000;
+// Con la clave de la plataforma la sede no elige modelos fuera de esta lista (los de ChatbotSettings).
+const PLATFORM_KEY_MODELS = ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o'];
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -84,10 +86,11 @@ export default async function handler(req: Request) {
     const config = settings as ChatbotSettingsRow | null;
     if (!config?.enabled) return jsonError(403, 'El asistente está desactivado para esta sede');
 
-    const apiKey = (secret?.api_key as string | undefined) || process.env.OPENAI_API_KEY;
+    const storeKey = secret?.api_key as string | undefined;
+    const apiKey = storeKey || process.env.OPENAI_API_KEY;
     if (!apiKey) return jsonError(503, 'El asistente no tiene clave de API configurada');
 
-    const messages = parseMessages(await req.json());
+    const messages = parseMessages(await req.json().catch(() => null));
     if (!messages) return jsonError(400, 'Mensajes inválidos');
 
     const openai = createOpenAI({
@@ -98,7 +101,7 @@ export default async function handler(req: Request) {
     });
 
     const result = streamText({
-      model: openai(config.model),
+      model: openai(storeKey || PLATFORM_KEY_MODELS.includes(config.model) ? config.model : PLATFORM_KEY_MODELS[0]),
       system: config.system_prompt,
       temperature: Number(config.temperature),
       maxOutputTokens: config.max_tokens,

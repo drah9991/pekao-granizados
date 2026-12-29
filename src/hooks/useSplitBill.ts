@@ -20,11 +20,11 @@ export interface SplitClient {
 }
 
 type ProcessSaleFn = (
-  cart: any[],
+  cart: CartItem[],
   saleTotal: number,
   saleSubtotal: number,
   saleDiscountAmount: number,
-  saleCustomer: any | null,
+  saleCustomer: Customer | null,
   method: PaymentMethod,
   amountReceived: number,
   deliveryData?: any,

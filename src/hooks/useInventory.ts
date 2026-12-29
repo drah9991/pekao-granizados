@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { useMovementDraft } from "@/hooks/useMovementDraft";
+import { useMovementDraft, type MovementDraft } from "@/hooks/useMovementDraft";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { format } from "date-fns";
 import { useAuth } from "@/context/AuthContext";
 
 export interface Product {
@@ -99,18 +100,23 @@ export function useInventory() {
     (draft) => {
       setFecha(draft?.fecha ?? new Date().toISOString().split('T')[0]);
       setTipo(draft?.tipo ?? "Entrada - Compra");
-      setFacturaNo(draft?.facturaNo ?? "");
-      setNota(draft?.nota ?? "");
-      setProveedor(draft?.proveedor ?? "");
-      setSelectedProductForItem(draft?.selectedProductForItem ?? "");
-      setItemQty(draft?.itemQty ?? "");
-      setItemTotal(draft?.itemTotal ?? "");
-      setAddedItems(draft?.addedItems ?? []);
-      setTotalPagado(draft?.totalPagado ?? "");
-      setSaleDeCaja(draft?.saleDeCaja ?? false);
-      setRegisteredTotal(draft?.registeredTotal ?? 0);
+      fillForm(draft);
     },
   );
+
+  // Todo menos fecha y tipo, que se conservan al registrar.
+  function fillForm(draft?: MovementDraft | null) {
+    setFacturaNo(draft?.facturaNo ?? "");
+    setNota(draft?.nota ?? "");
+    setProveedor(draft?.proveedor ?? "");
+    setSelectedProductForItem(draft?.selectedProductForItem ?? "");
+    setItemQty(draft?.itemQty ?? "");
+    setItemTotal(draft?.itemTotal ?? "");
+    setAddedItems(draft?.addedItems ?? []);
+    setTotalPagado(draft?.totalPagado ?? "");
+    setSaleDeCaja(draft?.saleDeCaja ?? false);
+    setRegisteredTotal(draft?.registeredTotal ?? 0);
+  }
 
   // Fetch all initial data
   const fetchData = async () => {
@@ -354,14 +360,16 @@ export function useInventory() {
       if (saleDeCaja && calculatedPurchaseTotal > 0) {
         // Insert expense record
         const { error: expenseErr } = await supabase
-          .from("expenses" as any)
+          .from("expenses")
           .insert({
             store_id: storeId,
             amount: Number(totalPagado) || calculatedPurchaseTotal,
             description: `Compra Proveedor: ${proveedor || "N/A"}. Fac: ${facturaNo || "N/A"}`,
             category: "Mercancía / Insumos",
+            // Producción la exige y no tiene valor por defecto. Fecha local, no UTC.
+            expense_date: format(new Date(), "yyyy-MM-dd"),
             created_at: new Date().toISOString()
-          } as any);
+          });
         // El stock ya se movió: no se aborta (reintentar duplicaría el movimiento),
         // pero sin el gasto la caja no cuadra al cerrar, así que se avisa.
         if (expenseErr) {
@@ -372,20 +380,11 @@ export function useInventory() {
 
       toast.success("Movimiento registrado con éxito");
       setModalOpen(false);
-      setAddedItems([]);
-      setFacturaNo("");
-      setNota("");
-      setProveedor("");
-      setTotalPagado("");
-      setSaleDeCaja(false);
-      setRegisteredTotal(0);
-      setSelectedProductForItem("");
-      setItemQty("");
-      setItemTotal("");
+      fillForm();
       fetchData();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error registering movement:", err);
-      toast.error(err.message || "Error al registrar el movimiento");
+      toast.error((err as Error).message || "Error al registrar el movimiento");
     } finally {
       setIsSaving(false);
     }

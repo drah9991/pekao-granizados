@@ -10,8 +10,8 @@ import type { SyncFailure } from "@/store/useSyncStore";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PaymentMethod } from "@/components/pos/PaymentDialog";
-import { calculateOptimisticTanks, calculateOptimisticProducts } from "@/lib/inventory-sync-utils";
-import type { Product, TankStatus } from "@/lib/inventory-sync-utils";
+import { calculateOptimisticProducts } from "@/lib/inventory-sync-utils";
+import type { Product } from "@/lib/inventory-sync-utils";
 import type { CartItem } from "@/lib/pos-types";
 
 type SaleCartItem = Omit<CartItem, "id"> & { id?: string };
@@ -111,7 +111,6 @@ export function usePOS() {
 
       if (successCount > 0) {
         notifyInfo(`Sincronización completada: ${successCount} pedidos subidos.`);
-        queryClient.invalidateQueries({ queryKey: ['tank-status'], refetchType: 'none' });
         queryClient.invalidateQueries({ queryKey: ['products-grid'], refetchType: 'none' });
         queryClient.invalidateQueries({ queryKey: ['dashboard-v2-raw'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
@@ -178,7 +177,6 @@ export function usePOS() {
         if (Number(event.data.failedCount || 0) > 0) {
           notifyCritical(`${Number(event.data.failedCount)} ventas offline fueron rechazadas y quedaron guardadas para revisión.`);
         }
-        queryClient.invalidateQueries({ queryKey: ['tank-status'], refetchType: 'none' });
         queryClient.invalidateQueries({ queryKey: ['products-grid'], refetchType: 'none' });
         queryClient.invalidateQueries({ queryKey: ['dashboard-v2-raw'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
@@ -308,26 +306,15 @@ export function usePOS() {
         splitDetails
       };
 
-      // Optimistic update for machine tanks and product stock
+      // Optimistic update for product stock
       try {
         const cachedGrid = queryClient.getQueryData(['products-grid', storeId]) as { products: Product[] } | undefined;
         if (cachedGrid?.products) {
-          // 1. Update products-grid cache
+          // Update products-grid cache
           const updatedProducts = calculateOptimisticProducts(cart, cachedGrid.products);
           queryClient.setQueryData(['products-grid', storeId], {
             ...cachedGrid,
             products: updatedProducts
-          });
-
-          // 2. Update tank status queries
-          const queryCache = queryClient.getQueryCache();
-          const tankQueries = queryCache.findAll({ queryKey: ['tank-status', storeId] });
-
-          tankQueries.forEach((q) => {
-            const queryKey = q.queryKey;
-            queryClient.setQueryData(queryKey, (oldTanks: unknown) => {
-              return calculateOptimisticTanks(cart, oldTanks as TankStatus[], cachedGrid.products);
-            });
           });
         }
       } catch (optError) {
@@ -355,7 +342,6 @@ export function usePOS() {
           console.error("Error processing sale online:", rpcFailure);
           // El descuento optimista ya se aplicó: se vuelve a leer el stock real.
           queryClient.invalidateQueries({ queryKey: ['products-grid', storeId] });
-          queryClient.invalidateQueries({ queryKey: ['tank-status', storeId] });
           throw rpcFailure;
         }
 
@@ -367,7 +353,6 @@ export function usePOS() {
         } else {
           // Revalidación silenciosa tras éxito (evita llamadas de red HTTP innecesarias en caliente)
           queryClient.invalidateQueries({ queryKey: ['products-grid'], refetchType: 'none' });
-          queryClient.invalidateQueries({ queryKey: ['tank-status'], refetchType: 'none' });
           queryClient.invalidateQueries({ queryKey: ['dashboard-v2-raw'] });
           queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
         }

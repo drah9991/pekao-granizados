@@ -17,12 +17,15 @@ export interface NotificationAction {
   path: string;
 }
 
+/** Avisos de una mezcla: sin preparación no hay dónde atenderlos. Los demás insumos sí se muestran. */
+export function isMixtureNotification(row: Pick<NotificationRow, "metadata">, mixtureIds: Set<string>): boolean {
+  const itemId = (row.metadata as Record<string, unknown> | null)?.item_id;
+  return typeof itemId === "string" && mixtureIds.has(itemId);
+}
+
 /** Acciones de un aviso de stock: la primera es la de tocar el aviso. */
 function stockActions(row: NotificationRow, metadata: Record<string, unknown>): NotificationAction[] {
   if (row.type !== "inventory_low") return [];
-  // Las mezclas (item_id) se reponen preparando, no con un movimiento de inventario.
-  if (metadata.item_id) return [{ label: "Preparar mezcla", path: "/preparation" }];
-
   const name = row.title.slice(row.title.indexOf(": ") + 2);
   const view = `/inventory?q=${encodeURIComponent(name)}`;
   const actions = [{ label: "Ver stock", path: view }];

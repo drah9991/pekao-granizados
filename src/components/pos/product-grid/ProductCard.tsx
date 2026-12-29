@@ -59,7 +59,7 @@ export const ProductCard = memo(function ProductCard({ product, tracksMixture, o
               <Thumbnail src={product.images?.[0]} className="size-12 lg:size-16 shrink-0" />
               {product.is_starred && <Star size={16} color="var(--color-icon-orange)" fill="currentColor" aria-label="Destacado" />}
             </HStack>
-            {product.stock !== undefined && (
+            {!tracksMixture && product.stock !== undefined && (
               <HStack gap={1} vAlign="center">
                 <StatusDot variant={dot.variant} label={dot.label} />
                 <Text type="supporting" weight="bold">{stockLabel(product, tracksMixture)}</Text>
