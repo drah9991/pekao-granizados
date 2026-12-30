@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { supabaseRpc } from "@/integrations/supabase/types-extensions";
 import { useAuth } from "@/context/AuthContext";
 import { useTurn } from "@/hooks/useTurn";
-import { offlineService } from "@/lib/OfflineService";
 import { useSyncStore } from "@/store/useSyncStore";
 import type { SyncFailure } from "@/store/useSyncStore";
 import { useAlerts } from "@/hooks/useAlerts";

@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAlertStore } from "@/store/useAlertStore";
-import { AlertCircle, AlertTriangle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 // Forma esperada de modal.data (el store lo tipa como Record<string, unknown>)

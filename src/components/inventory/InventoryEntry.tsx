@@ -12,8 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { supabaseRpc } from "@/integrations/supabase/types-extensions";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import { Enums, Tables } from "@/integrations/supabase/types";
-import { Package, Plus, Search, Zap, Check, ChevronRight, Filter, Layers, LayoutGrid, Tag, History, ShoppingCart } from "lucide-react";
+import { Enums } from "@/integrations/supabase/types";
+import { Package, Check, ChevronRight, LayoutGrid, Tag, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 

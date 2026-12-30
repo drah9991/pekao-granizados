@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Expense, ExpenseCategory } from "@/types/expense";
-import { Save, X, CreditCard, FileText, Calendar, Tag } from "lucide-react";
+import { Save, X, CreditCard, FileText, Calendar } from "lucide-react";
 
 interface ExpenseFormDialogProps {
   isOpen: boolean;

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { AnalyticalChartsData, HourlySalesPoint } from "@/types/dashboard";
+import { useState, useMemo } from "react";
+import { AnalyticalChartsData } from "@/types/dashboard";
 import { safeFormatCOP } from "@/adapters/dashboardAdapter";
 import { 
   ResponsiveContainer, 
@@ -10,10 +10,8 @@ import {
   XAxis, 
   YAxis, 
   Tooltip, 
-  CartesianGrid, 
-  Cell 
-} from "recharts";
-import { Activity, Calendar, Wallet, Filter } from "lucide-react";
+  CartesianGrid} from "recharts";
+import { Activity, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AnalyticsChartsProps {

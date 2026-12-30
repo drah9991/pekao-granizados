@@ -5,7 +5,7 @@ import { adaptRawToV2Dashboard } from "@/adapters/dashboardAdapter";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { KpiSection } from "./KpiSection";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, AlertTriangle, Sparkles, Layers, ArrowUpRight } from "lucide-react";
+import { RefreshCw, AlertTriangle, Sparkles, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";

@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/useCartStore";
 import { useAlerts } from "@/hooks/useAlerts";
-import type { CartItem, Product, Size } from "@/lib/pos-types";
+import type { Product } from "@/lib/pos-types";
 import { useAuth } from "@/context/AuthContext";
 
 export const useCart = () => {

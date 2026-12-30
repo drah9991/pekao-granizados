@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { MenuCategory } from "@/hooks/useDigitalMenu";
 import { OasisMenuItem } from "./OasisMenuItem";
-import { cn } from "@/lib/utils";
 
 interface OasisMenuCategoryProps {
   category: MenuCategory;

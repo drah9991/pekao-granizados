@@ -1,7 +1,6 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Store as StoreIcon, Settings as SettingsIcon, Trash2, MapPin, Percent, ShieldCheck, Power, Loader2 } from "lucide-react";
+import { Store as StoreIcon, Settings as SettingsIcon, MapPin, Percent, ShieldCheck, Power, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/integrations/supabase/types";
 

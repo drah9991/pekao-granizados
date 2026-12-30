@@ -1,7 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Package, DollarSign, TrendingUp, TrendingDown } from "lucide-react";
 import { formatCOP } from "@/lib/currency";
-import { cn } from "@/lib/utils";
 
 interface ProductStatsProps {
   total: number;

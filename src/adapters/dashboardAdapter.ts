@@ -2,8 +2,6 @@ import { bogotaDateKey } from "@/utils/bogotaDate";
 import { 
   V2DashboardFullData, 
   KpiRibbonData, 
-  AnalyticalChartsData, 
-  OperationsData, 
   HourlySalesPoint, 
   DailySalesPoint, 
   CashFlowPoint, 

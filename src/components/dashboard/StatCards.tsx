@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { DollarSign, ShoppingBag, ArrowUpRight, ArrowDownRight, TrendingUp, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCOP } from "@/lib/currency";
-import { ResponsiveContainer, LineChart, Line, YAxis } from "recharts";
+import { ResponsiveContainer, LineChart, Line } from "recharts";
 
 interface MetricsData {
   revenue: { val: number; delta: number; rawDelta: number; compVal: number };

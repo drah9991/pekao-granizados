@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Search, SlidersHorizontal, Beaker, Box, AlertTriangle, ArrowUpRight, ArrowDownRight, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, Beaker, Box, AlertTriangle, Plus, Pencil, Trash2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatCOP } from "@/lib/currency";

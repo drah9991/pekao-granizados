@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { CreditCard, DollarSign, Smartphone, QrCode, Heart, X, Edit2, Truck, Home, ShoppingBag, ChevronDown, ChevronUp } from "lucide-react";
+import { CreditCard, DollarSign, Smartphone, QrCode, Truck, Home, ShoppingBag, ChevronDown, ChevronUp } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { formatCOP } from "@/lib/currency";

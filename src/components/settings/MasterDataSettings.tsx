@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Package, ClipboardList, Users as UsersIcon, Store as StoreIcon, Ruler, Database, Tag } from "lucide-react"; // Added Tag icon
+import { Package, ClipboardList, Users as UsersIcon, Store as StoreIcon, Ruler, Tag } from "lucide-react"; // Added Tag icon
 import Products from "@/pages/Products";
 import { InventoryManagement } from "@/components/settings/InventoryManagement";
 import { RecipeManagement } from "@/components/settings/RecipeManagement";

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, lazy, Suspense } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
-import { Palette, Shield, Building2, Receipt, Ruler, Tag, Bell, Box, Loader2, Bot } from "lucide-react";
+import { Palette, Shield, Building2, Receipt, Ruler, Tag, Bell, Loader2, Bot } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useConfigStore } from "@/store/useConfigStore";
 

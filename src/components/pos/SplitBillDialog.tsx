@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import { formatCOP } from "@/lib/currency";
 import type { CartItem } from "@/lib/pos-types";
 import type { Customer } from "@/components/pos/CustomerSelection";
-import type { PaymentMethod } from "@/components/pos/PaymentDialog";
 import { useSplitBill } from "@/hooks/useSplitBill";
 import { SplitBillSettledView } from "@/components/pos/split-bill/SplitBillSettledView";
 import { SplitBillPaymentPanel } from "@/components/pos/split-bill/SplitBillPaymentPanel";

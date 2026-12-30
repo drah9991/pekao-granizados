@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useCallback, useEffect } from "react";
+import React, { lazy, Suspense, useState, useCallback } from "react";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
 import ProductGrid from "@/components/pos/ProductGrid";
@@ -7,12 +7,8 @@ import { ShoppingBag, Receipt as ReceiptIcon, WifiOff, CloudUpload, Keyboard } f
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { usePOSPage } from "@/hooks/usePOSPage";
-import type { PaymentMethod } from "@/components/pos/PaymentDialog";
 import SyncDrawer from "@/components/pos/SyncDrawer";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { BoneyardSkeleton } from "@/components/ui/BoneyardSkeleton";
-import { useBoneyardLoad } from "@/hooks/useBoneyardLoad";
-import ModuleErrorBoundary from "@/components/ModuleErrorBoundary";
 
 const PaymentDialog = lazy(() => import("@/components/pos/PaymentDialog"));
 const SplitBillDialog = lazy(() => import("@/components/pos/SplitBillDialog"));

@@ -1,4 +1,3 @@
-import React from "react";
 import { Expense } from "@/types/expense";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

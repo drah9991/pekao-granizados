@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Bell, Package, Info, CheckCircle2, ShieldAlert, Zap, Lock, Eye, Activity, Loader2, Signal } from "lucide-react";
+import { Package, Info, Lock, Activity, Loader2, Signal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { toast } from "sonner";

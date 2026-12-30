@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Barcode, Download, Link as LinkIcon } from 'lucide-react';
+import { ArrowRight, Barcode, Download } from 'lucide-react';
 import ReactBarcode from 'react-barcode';
 import { Link } from 'react-router-dom';
 

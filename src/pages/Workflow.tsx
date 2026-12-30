@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -9,11 +9,6 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Panel } from '@/components/ui/Panel'; // Ajusta el alias si no está configurado
-import { PosNode } from '@/components/flow/PosNode';
-import { InventoryNode } from '@/components/flow/InventoryNode';
-import { SaleNode } from '@/components/flow/SaleNode';
-import { TurnNode } from '@/components/flow/TurnNode';
-import { SettingsNode } from '@/components/flow/SettingsNode';
 import { nodeTypes } from '@/components/flow/nodeTypes';
 
 /**

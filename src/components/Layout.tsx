@@ -1,4 +1,4 @@
-import { ReactNode, useState, useEffect, Suspense, useMemo, useTransition } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -9,11 +9,8 @@ import {
   Settings,
   LogOut,
   ChevronDown,
-  ChevronRight,
-  Minus,
-  Plus,
-  Package, ClipboardList, Users as UsersIcon, Store as StoreIcon, Database, Ruler, ReceiptText, FileText, Activity, Calculator,
-  Palette, Shield, Building2, Receipt, Tag, Megaphone, Bell, BarChart3, Download, Menu, X, Coins, Gift, Eye, RefreshCw, Bike, Percent, Users, Truck, MonitorPlay, UserCog
+  Package, ClipboardList, Database, ReceiptText, FileText, 
+  Shield, Building2, Tag, Megaphone, BarChart3, Menu, X, Coins, Gift, Bike, Percent, Users, MonitorPlay, UserCog
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -28,9 +25,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuGroup
-} from "@/components/ui/dropdown-menu";
+  DropdownMenuSubContent} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { useTurn } from "@/hooks/useTurn";
 import { SidebarHeader } from "./SidebarHeader";
@@ -39,13 +34,11 @@ import { NotificationCenter } from "@/components/NotificationCenter";
 import { SoundToggle } from "@/components/SoundToggle";
 import { EventAlerts } from "@/components/EventAlerts";
 import { DesignInspector } from "@/components/DesignInspector";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertManager } from "./alerts/AlertManager";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useRealtimeAlerts } from "@/hooks/useRealtimeAlerts";
 import { useFavoritesStore } from "@/store/useFavoritesStore";
 import { useLowStockCount } from "@/hooks/useLowStockCount";
-import { Badge } from "@/components/ui/badge";
 import { InteractiveCursor } from "./ui/InteractiveCursor";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 import ErrorBoundary from "@/components/ErrorBoundary";

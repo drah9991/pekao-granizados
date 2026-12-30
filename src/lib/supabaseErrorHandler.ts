@@ -1,4 +1,3 @@
-import { supabase } from '@/integrations/supabase/client';
 import { useNotificationStore, captureErrorDetails } from '@/store/notificationStore';
 import { toast } from 'sonner';
 

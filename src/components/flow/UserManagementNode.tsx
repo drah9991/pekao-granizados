@@ -1,5 +1,4 @@
 // src/components/flow/UserManagementNode.tsx
-import React from 'react';
 import { Handle, Position } from 'reactflow';
 import { cn } from '@/lib/utils';
 
