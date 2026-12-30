@@ -324,9 +324,11 @@ export function usePOS() {
         let rpcOutcome: SyncOutcome = 'synced';
         let rpcFailure: unknown = null;
         try {
-          const { error: rpcError, status: rpcStatus } = await supabaseRpc<string>('process_sale', {
+          const { data: saleId, error: rpcError, status: rpcStatus } = await supabaseRpc<string>('process_sale', {
             sale_data: salePayload as Record<string, unknown>
           });
+          // El comprobante debe mostrar el mismo número que Ventas y Comandas.
+          if (saleId) orderData.id = saleId;
           if (rpcError) {
             rpcFailure = rpcError;
             rpcOutcome = classifySyncError({ code: rpcError.code, status: rpcStatus, message: rpcError.message });

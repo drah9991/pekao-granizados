@@ -164,7 +164,11 @@ export default function ReceiptDialog({ isOpen, onClose, lastOrder }: ReceiptDia
                   </List>
       
                   <VStack gap={0.5} hAlign="center">
-                    <Text type="supporting">Orden #{lastOrder.id.slice(0, 8)}</Text>
+                    <Text type="supporting">
+                      {lastOrder.id.startsWith("local-")
+                        ? "Venta sin conexión: el número se asigna al sincronizar"
+                        : `Orden #${lastOrder.id.slice(0, 8).toUpperCase()}`}
+                    </Text>
                     <Text type="supporting">{new Date(lastOrder.created_at).toLocaleString("es")}</Text>
                   </VStack>
                 </>
