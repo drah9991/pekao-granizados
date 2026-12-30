@@ -6,13 +6,26 @@ type SentryModule = typeof import("@sentry/react");
 let sentryPromise: Promise<SentryModule | null> = Promise.resolve(null);
 
 // El login OAuth vuelve con los tokens en la URL (#access_token=...): no deben llegar a Sentry.
+const TOKEN_PARAM = /\b((?:access|refresh|provider|provider_refresh)_token=)[^&"\\\s]+/g;
+
+// No se serializa el evento: trae objetos internos del SDK con referencias circulares
+// (sdkProcessingMetadata -> cliente -> replay). Solo se recorren arreglos y objetos simples.
 export function scrubTokens<T>(payload: T): T {
-  return JSON.parse(
-    JSON.stringify(payload).replace(
-      /\b((?:access|refresh|provider|provider_refresh)_token=)[^&"\\\s]+/g,
-      "$1[filtrado]",
-    ),
-  );
+  const seen = new Map<object, unknown>();
+  const walk = (value: unknown): unknown => {
+    if (typeof value === "string") return value.replace(TOKEN_PARAM, "$1[filtrado]");
+    if (value === null || typeof value !== "object") return value;
+    const isArray = Array.isArray(value);
+    const proto = Object.getPrototypeOf(value);
+    if (!isArray && proto !== Object.prototype && proto !== null) return value;
+    if (seen.has(value)) return seen.get(value);
+
+    const copy = (isArray ? [] : {}) as Record<string, unknown>;
+    seen.set(value, copy);
+    for (const [key, item] of Object.entries(value)) copy[key] = walk(item);
+    return copy;
+  };
+  return walk(payload) as T;
 }
 
 export function initSentry() {
