@@ -10,6 +10,7 @@ const filters: [string, string, unknown][] = [];
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) => {
+      let start = 0;
       const result = {
         data: table === "orders" ? orders : [{ order_id: "o1", delivered_at: "2026-12-25T10:10:00Z" }],
         error: null,
@@ -19,7 +20,8 @@ vi.mock("@/integrations/supabase/client", () => ({
         eq: (column: string, value: unknown) => (filters.push([table, column, value]), query),
         gte: () => query,
         order: () => query,
-        then: (resolve: (value: typeof result) => unknown) => resolve(result),
+        range: (from: number) => ((start = from), query),
+        then: (resolve: (value: typeof result) => unknown) => resolve({ ...result, data: result.data.slice(start) }),
       };
       return query;
     },
