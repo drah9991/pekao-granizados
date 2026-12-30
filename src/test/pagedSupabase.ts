@@ -21,7 +21,7 @@ export function pagedSupabase(tables: Record<string, Record<string, unknown>[]>,
         return Promise.resolve({ data: single ? (rows[0] ?? null) : rows, error: null }).then(resolve, reject);
       },
     };
-    for (const method of ["select", "eq", "gte", "lte", "order"]) builder[method] = () => builder;
+    for (const method of ["select", "eq", "in", "gte", "lte", "order"]) builder[method] = () => builder;
     return builder;
   };
   const channel = { on: () => channel, subscribe: () => channel };

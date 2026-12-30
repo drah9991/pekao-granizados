@@ -13,10 +13,22 @@ vi.mock("@/integrations/supabase/client", async () => {
     payment: { method: "cash" },
   });
   const orders = Array.from({ length: 1500 }, (_, i) => order(i, i < 1200 ? "completed" : "cancelled"));
-  return { supabase: pagedSupabase({ orders }) };
+  const movements = [{ created_at: "2026-12-10T12:00:00Z", type: "entry", qty: 3, user_id: "u1", products: { name: "vaso" } }];
+  const profiles = [{ id: "u1", name: "Ana" }];
+  return { supabase: pagedSupabase({ orders, movements, profiles }) };
 });
 
 import { useReports } from "../useReports";
+
+describe("useReports: movimientos", () => {
+  it("muestra quién hizo el movimiento sin depender de la relación en la base", async () => {
+    const { result } = renderHook(() => useReports("store-1"));
+    act(() => result.current.setReportType("movements"));
+    await act(() => result.current.handleLoadPreview());
+
+    expect(result.current.previewData).toEqual([expect.objectContaining({ Producto: "VASO", Usuario: "Ana" })]);
+  });
+});
 
 describe("useReports: ventas", () => {
   it("suma más de 1000 órdenes y no cuenta las anuladas", async () => {

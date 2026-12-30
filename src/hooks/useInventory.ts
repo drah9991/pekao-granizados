@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useMovementDraft, type MovementDraft } from "@/hooks/useMovementDraft";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { format } from "date-fns";
+import { bogotaDateKey } from "@/utils/bogotaDate";
 import { useAuth } from "@/context/AuthContext";
 
 export interface Product {
@@ -79,7 +79,7 @@ export function useInventory() {
   const [loading, setLoading] = useState(true);
 
   // Modal Inputs
-  const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
+  const [fecha, setFecha] = useState(bogotaDateKey());
   const [tipo, setTipo] = useState("Entrada - Compra");
   const [facturaNo, setFacturaNo] = useState("");
   const [nota, setNota] = useState("");
@@ -98,7 +98,7 @@ export function useInventory() {
     storeId,
     { fecha, tipo, facturaNo, nota, proveedor, selectedProductForItem, itemQty, itemTotal, addedItems, totalPagado, saleDeCaja, registeredTotal },
     (draft) => {
-      setFecha(draft?.fecha ?? new Date().toISOString().split('T')[0]);
+      setFecha(draft?.fecha ?? bogotaDateKey());
       setTipo(draft?.tipo ?? "Entrada - Compra");
       fillForm(draft);
     },
@@ -366,8 +366,8 @@ export function useInventory() {
             amount: Number(totalPagado) || calculatedPurchaseTotal,
             description: `Compra Proveedor: ${proveedor || "N/A"}. Fac: ${facturaNo || "N/A"}`,
             category: "Mercancía / Insumos",
-            // Producción la exige y no tiene valor por defecto. Fecha local, no UTC.
-            expense_date: format(new Date(), "yyyy-MM-dd"),
+            // Producción la exige y no tiene valor por defecto. Día de Bogotá, no UTC.
+            expense_date: bogotaDateKey(),
             created_at: new Date().toISOString()
           });
         // El stock ya se movió: no se aborta (reintentar duplicaría el movimiento),
