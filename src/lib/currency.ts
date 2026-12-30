@@ -3,14 +3,15 @@
  * @param amount - The numeric value to format.
  * @returns A string in currency format, e.g., "$19.412"
  */
-export const formatCOP = (amount: number): string => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(Math.round(amount))
-}
+export const formatCOP = (amount: number): string => copFormatter.format(Math.round(amount))
+
+// Crear un Intl.NumberFormat es caro y el POS formatea cientos de precios por clic.
+const copFormatter = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+})
 
 /**
  * Compact formatting for large amounts in dashboards.
