@@ -13,7 +13,6 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Loader2,
-  Trash2,
   Calendar,
   RotateCcw
 } from "lucide-react";

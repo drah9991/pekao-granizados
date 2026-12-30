@@ -1,8 +1,7 @@
+import { bogotaDateKey } from "@/utils/bogotaDate";
 import { 
   V2DashboardFullData, 
   KpiRibbonData, 
-  AnalyticalChartsData, 
-  OperationsData, 
   HourlySalesPoint, 
   DailySalesPoint, 
   CashFlowPoint, 
@@ -125,11 +124,16 @@ export function adaptRawToV2Dashboard(
 
   const daysOfWeek = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
+  // La etiqueta sale de la misma clave, a mediodía, para que no cambie con la zona del equipo.
+  const labelFor = (dateKey: string) => {
+    const noon = new Date(`${dateKey}T12:00:00Z`);
+    return `${daysOfWeek[noon.getUTCDay()]} ${noon.getUTCDate()}`;
+  };
+
   completedOrdersList.forEach((o: any) => {
     if (!o.created_at) return;
-    const d = new Date(o.created_at);
-    const dateKey = d.toISOString().split('T')[0];
-    const dayLabel = `${daysOfWeek[d.getDay()]} ${d.getDate()}`;
+    const dateKey = bogotaDateKey(new Date(o.created_at));
+    const dayLabel = labelFor(dateKey);
     if (!dateMap[dateKey]) {
       dateMap[dateKey] = { income: 0, expenses: 0, label: dayLabel };
     }
@@ -139,9 +143,9 @@ export function adaptRawToV2Dashboard(
   rawExpensesList.forEach((e: any) => {
     const expDate = e.expense_date || e.created_at;
     if (!expDate) return;
-    const d = new Date(expDate);
-    const dateKey = d.toISOString().split('T')[0];
-    const dayLabel = `${daysOfWeek[d.getDay()]} ${d.getDate()}`;
+    // expense_date ya es un día (YYYY-MM-DD); solo un instante se convierte.
+    const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(expDate) ? expDate : bogotaDateKey(new Date(expDate));
+    const dayLabel = labelFor(dateKey);
     if (!dateMap[dateKey]) {
       dateMap[dateKey] = { income: 0, expenses: 0, label: dayLabel };
     }

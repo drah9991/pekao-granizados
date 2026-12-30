@@ -1,4 +1,3 @@
-import React from "react";
 import { ExpenseStats as ExpenseStatsType } from "@/types/expense";
 import { Card } from "@/components/ui/card";
 import { TrendingDown, Calendar, CreditCard, PieChart } from "lucide-react";

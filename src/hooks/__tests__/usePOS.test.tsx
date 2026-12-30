@@ -67,12 +67,20 @@ describe("usePOS", () => {
     expect(useSyncStore.getState().syncQueue).toHaveLength(0);
   });
 
+  it("el comprobante usa el número de venta que devuelve el servidor", async () => {
+    rpc.mockResolvedValue({ data: "44bcfe4a-0000-4000-8000-000000000000", error: null, status: 200 });
+    const { result } = setup();
+    const order = await sell(result);
+
+    expect(order?.id).toBe("44bcfe4a-0000-4000-8000-000000000000");
+  });
+
   it("encola la venta con la misma clave si la red falla", async () => {
     rpc.mockResolvedValue({ error: { code: "", message: "Failed to fetch" }, status: 0 });
     const { result } = setup();
     const order = await sell(result);
 
-    expect(order).not.toBeNull();
+    expect(order?.id).toMatch(/^local-/);
     expect(useSyncStore.getState().syncQueue.map((o) => o.payload.idempotency_key)).toEqual(["key-1"]);
   });
 

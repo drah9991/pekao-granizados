@@ -1,8 +1,6 @@
 import { useAlertStore } from '@/store/useAlertStore';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Shield, ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export const CriticalBanner = () => {
   const { isVisible, message, ctaText, onCtaClick } = useAlertStore((state) => state.banner);

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, LayoutGrid } from "lucide-react";
+import { Plus, Search, LayoutGrid } from "lucide-react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useAdministration } from "@/hooks/useAdministration";
 import { useAuth } from "@/context/AuthContext";

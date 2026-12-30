@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { supabaseRpc } from "@/integrations/supabase/types-extensions";
 import { useAuth } from "@/context/AuthContext";
 import { useTurn } from "@/hooks/useTurn";
-import { offlineService } from "@/lib/OfflineService";
 import { useSyncStore } from "@/store/useSyncStore";
 import type { SyncFailure } from "@/store/useSyncStore";
 import { useAlerts } from "@/hooks/useAlerts";
@@ -325,9 +324,11 @@ export function usePOS() {
         let rpcOutcome: SyncOutcome = 'synced';
         let rpcFailure: unknown = null;
         try {
-          const { error: rpcError, status: rpcStatus } = await supabaseRpc<string>('process_sale', {
+          const { data: saleId, error: rpcError, status: rpcStatus } = await supabaseRpc<string>('process_sale', {
             sale_data: salePayload as Record<string, unknown>
           });
+          // El comprobante debe mostrar el mismo número que Ventas y Comandas.
+          if (saleId) orderData.id = saleId;
           if (rpcError) {
             rpcFailure = rpcError;
             rpcOutcome = classifySyncError({ code: rpcError.code, status: rpcStatus, message: rpcError.message });

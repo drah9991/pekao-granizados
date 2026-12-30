@@ -1,4 +1,3 @@
-import React from 'react';
 import { Toaster as SonnerToaster } from 'sonner';
 import { useNotificationStore, captureErrorDetails, type NotificationLevel } from '@/store/notificationStore';
 import { toast as sonnerToast } from 'sonner';

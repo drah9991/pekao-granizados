@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { OrderWithDetails, OrderStatus, OrderItem } from "@/types/sales";
+import { OrderWithDetails, OrderStatus } from "@/types/sales";
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { playNewOrderSound, forceAudioUnlock } from "@/utils/audio";

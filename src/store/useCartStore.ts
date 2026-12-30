@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
-import type { CartItem, Product, Size } from "@/lib/pos-types";
+import type { CartItem, Product } from "@/lib/pos-types";
 import type { Customer } from "@/components/pos/CustomerSelection";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
-import { hasEnoughStock, hasEnoughStockForUpdate, applyPricingRules, resolveSize, calculateItemPrice } from "@/lib/pricing";
+import { hasEnoughStock, hasEnoughStockForUpdate, calculateItemPrice } from "@/lib/pricing";
 import type { PricingRuleRow } from "@/integrations/supabase/types-extensions";
 import { isMixtureProduct } from "@/lib/mixture";
 

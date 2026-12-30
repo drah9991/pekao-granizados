@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/context/AuthContext";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -7,7 +7,7 @@ import ExpenseCard from "@/components/expenses/ExpenseCard";
 import ExpenseFormDialog from "@/components/expenses/ExpenseFormDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Filter, LayoutGrid, CreditCard } from "lucide-react";
+import { Plus, Search, LayoutGrid, CreditCard } from "lucide-react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Expense } from "@/types/expense";

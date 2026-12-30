@@ -130,7 +130,7 @@ export function useReports(storeId: string | null) {
         type,
         qty,
         reason,
-        profiles (name),
+        user_id,
         products (name)
       `)
       .eq('store_id', storeId)
@@ -142,13 +142,21 @@ export function useReports(storeId: string | null) {
 
     if (error) throw error;
 
+    // Producción no tiene la relación movements -> profiles: los nombres se piden aparte.
+    const userIds = [...new Set(data!.map(mov => mov.user_id).filter((id): id is string => !!id))];
+    const { data: users, error: usersError } = userIds.length
+      ? await supabase.from('profiles').select('id, name').in('id', userIds)
+      : { data: [], error: null };
+    if (usersError) throw usersError;
+    const names = new Map((users ?? []).map(u => [u.id, u.name]));
+
     return data!.reverse().map(mov => ({
       Fecha: format(new Date(mov.created_at!), 'dd/MM/yyyy HH:mm'),
       Producto: (mov.products?.name || 'N/A').toUpperCase(),
       Tipo: mov.type === 'entry' ? 'ENTRADA' : 'SALIDA',
       Cantidad: mov.qty,
       Motivo: mov.reason || '-',
-      Usuario: mov.profiles?.name || 'N/A'
+      Usuario: names.get(mov.user_id ?? '') || 'N/A'
     }));
   };
 

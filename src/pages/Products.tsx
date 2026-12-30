@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import ProductGridDisplay from "@/components/products/ProductGridDisplay";
 import ProductDetailsDialog from "@/components/products/ProductDetailsDialog";

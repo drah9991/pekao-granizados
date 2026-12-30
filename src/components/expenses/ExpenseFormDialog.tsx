@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { bogotaDateKey } from "@/utils/bogotaDate";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Expense, ExpenseCategory } from "@/types/expense";
-import { Save, X, CreditCard, FileText, Calendar, Tag } from "lucide-react";
+import { Save, X, CreditCard, FileText, Calendar } from "lucide-react";
 
 interface ExpenseFormDialogProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export default function ExpenseFormDialog({
     description: "",
     amount: 0,
     category: "Otros",
-    expense_date: new Date().toISOString().split("T")[0]
+    expense_date: bogotaDateKey()
   });
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function ExpenseFormDialog({
         description: "",
         amount: 0,
         category: "Otros",
-        expense_date: new Date().toISOString().split("T")[0]
+        expense_date: bogotaDateKey()
       });
     }
   }, [editingExpense, isOpen]);

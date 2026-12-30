@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { supabase } from "@/integrations/supabase/client";
 import { typedFrom } from "@/integrations/supabase/types-extensions";
 import { toast } from "sonner";
 

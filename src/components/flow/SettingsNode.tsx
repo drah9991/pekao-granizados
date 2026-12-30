@@ -1,5 +1,4 @@
 // src/components/flow/SettingsNode.tsx
-import React from 'react';
 import { Handle, Position } from 'reactflow';
 import { cn } from '@/lib/utils';
 

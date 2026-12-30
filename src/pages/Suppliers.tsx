@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Edit2, Trash2, Phone, Mail, MapPin, Globe, UserCheck, StickyNote } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 // Columnas añadidas por migración (20260717000000_add_fields_to_suppliers) aún no
 // presentes en los tipos generados: se marcan opcionales para aceptar la fila tipada.

@@ -12,7 +12,6 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { toast } from "sonner";
 import { Printer, Search, Plus, Calendar, RotateCcw, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";

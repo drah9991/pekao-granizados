@@ -1,11 +1,10 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Receipt, Clock } from "lucide-react";
 import { formatCOP } from "@/lib/currency";
 import { OrderRecord } from "@/types/cashRegister";
-import { cn } from "@/lib/utils";
 import { AdvancedPagination } from "@/components/ui/AdvancedPagination";
 
 interface CashTransactionTableProps {

@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2, IdCard, Phone, Mail, ShieldCheck } from "lucide-react";

@@ -1,4 +1,3 @@
-import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Receipt, Calculator, Clock } from "lucide-react";
 import { formatCOP } from "@/lib/currency";

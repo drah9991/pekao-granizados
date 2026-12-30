@@ -8,7 +8,7 @@ import { OrderWithDetails, OrderStatus, orderStatusOptions, OrderItem } from "@/
 import { formatCOP } from "@/lib/currency";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Printer, X, CheckCircle2, AlertTriangle, User, Phone, MapPin, ReceiptText } from "lucide-react";
+import { Printer, CheckCircle2, AlertTriangle, User, Phone, MapPin, ReceiptText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface OrderDetailsDialogProps {

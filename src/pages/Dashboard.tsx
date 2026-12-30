@@ -1,4 +1,3 @@
-import React from "react";
 import Layout from "@/components/Layout";
 import { PekaoDashboardV2 } from "@/components/dashboard/v2/PekaoDashboardV2";
 import { FavoritesWidget } from "@/components/dashboard/FavoritesWidget";

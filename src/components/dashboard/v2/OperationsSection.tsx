@@ -1,8 +1,7 @@
-import React from "react";
 import { OperationsData, RecentOrderSummary, TopProductItem, SellerPerformance } from "@/types/dashboard";
 import { safeFormatCOP } from "@/adapters/dashboardAdapter";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
-import { ShoppingBag, Clock, Users, ArrowUpRight, CheckCircle2, AlertCircle, XCircle } from "lucide-react";
+import { ShoppingBag, Clock, Users, CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface OperationsSectionProps {

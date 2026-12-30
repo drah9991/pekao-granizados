@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/lib/errorMessage";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 
 /** Solo se muestran las ventas del turno de atención, no el histórico. */
 const WINDOW_MS = 12 * 60 * 60 * 1000;
@@ -26,14 +27,27 @@ export const isMissingTable = (error: unknown) =>
 export async function fetchComanda(storeId: string): Promise<ComandaOrder[]> {
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const [orders, deliveries] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("id, created_at, order_type, customers(name), order_items(id, name, qty, size)")
-      .eq("store_id", storeId)
-      .eq("status", "completed")
-      .gte("created_at", since)
-      .order("created_at", { ascending: true }),
-    supabase.from("order_deliveries").select("order_id, delivered_at").eq("store_id", storeId).gte("delivered_at", since),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("orders")
+        .select("id, created_at, order_type, customers(name), order_items(id, name, qty, size)")
+        .eq("store_id", storeId)
+        .eq("status", "completed")
+        .gte("created_at", since)
+        .order("created_at", { ascending: true })
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("order_deliveries")
+        .select("order_id, delivered_at")
+        .eq("store_id", storeId)
+        .gte("delivered_at", since)
+        .order("delivered_at")
+        .order("order_id")
+        .range(from, to),
+    ),
   ]);
   if (orders.error) throw orders.error;
   if (deliveries.error) throw deliveries.error;

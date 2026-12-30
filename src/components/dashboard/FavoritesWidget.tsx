@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { Star, ArrowRight } from "lucide-react";
+import { Star } from "lucide-react";
 import { useFavoritesStore } from "@/store/useFavoritesStore";
 import { navConfig } from "@/config/navConfig";
-import { cn } from "@/lib/utils";
 
 export function FavoritesWidget() {
   const { favorites, removeFavorite } = useFavoritesStore();
