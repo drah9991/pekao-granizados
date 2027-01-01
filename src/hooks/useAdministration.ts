@@ -4,6 +4,7 @@ import { typedFrom } from "@/integrations/supabase/types-extensions";
 import type { Enums } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { createStaffAccount } from "@/lib/createStaffAccount";
 
 export function useAdministration() {
   const { storeId: authStoreId, user } = useAuth();
@@ -66,18 +67,15 @@ export function useAdministration() {
           throw roleInsertErr;
         }
       } else {
-        const { data: authData, error: signUpErr } = await supabase.auth.signUp({
+        await createStaffAccount(supabase, {
           email: formData.email as string,
           password: formData.password as string,
-          options: { data: { name: formData.name } }
+          name: formData.name as string,
+          storeId: formData.store_id as string,
+          documentId: formData.document_id as string,
+          consentHabeasData: formData.consent_habeas_data as boolean,
+          role: formData.role as Enums<"app_role">,
         });
-        if (signUpErr) throw signUpErr;
-        if (authData.user) {
-            const { error: newProfileErr } = await supabase.from("profiles").update({ store_id: formData.store_id as string, document_id: formData.document_id as string, consent_habeas_data: formData.consent_habeas_data as boolean }).eq("id", authData.user.id);
-            if (newProfileErr) throw newProfileErr;
-            const { error: newRoleErr } = await supabase.from("user_roles").insert({ user_id: authData.user.id, role: formData.role as Enums<"app_role"> });
-            if (newRoleErr) throw newRoleErr;
-        }
       }
       toast.success("Usuario guardado");
       fetchUsers();
